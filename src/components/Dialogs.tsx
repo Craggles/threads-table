@@ -28,8 +28,6 @@ export function Dialogs() {
   switch (d.kind) {
     case 'close':
       return <CloseThreads preselect={d.preselect} onClose={close} />
-    case 'item':
-      return <DrawItem onClose={close} />
     case 'moveOnWarn':
       return <MoveOnWarn onClose={close} />
     case 'newGame':
@@ -119,58 +117,16 @@ function CloseThreads({ preselect, onClose }: { preselect: string[]; onClose: ()
   )
 }
 
-function DrawItem({ onClose }: { onClose: () => void }) {
-  const { s, lib, dispatch, me } = useGame()
-  const [to, setTo] = useState<string>(activePlayer(s) ?? me)
-  const suits = lib.deckOrder.filter((k) => lib.decks[k].kind === 'item')
-  return (
-    <Modal title="Draw an Item" onClose={onClose}>
-      <div className="row">
-        <span>Draw to</span>
-        <select value={to} onChange={(e) => setTo(e.target.value)}>
-          {s.order.map((pid) => (
-            <option key={pid} value={pid}>
-              {s.players[pid]?.name}'s area
-            </option>
-          ))}
-          <option value="__table">The table</option>
-        </select>
-      </div>
-      <p className="muted">Choose a suit. The Item arrives with a Thread asking its question.</p>
-      <div className="suit-grid">
-        {suits.map((k) => {
-          const d = lib.decks[k]
-          const n = s.piles[k]?.length ?? 0
-          return (
-            <button
-              key={k}
-              className="suit"
-              disabled={!n}
-              style={{ background: d.bg, color: d.fg, borderColor: d.fg }}
-              onClick={() => {
-                dispatch({ type: 'draw', pile: k, to: to === '__table' ? { t: 'table' } : { t: 'player', pid: to } })
-                onClose()
-              }}
-            >
-              <b>{d.label.split('·').pop()?.trim()}</b>
-              <span>{n} left</span>
-            </button>
-          )
-        })}
-      </div>
-    </Modal>
-  )
-}
-
 function MoveOnWarn({ onClose }: { onClose: () => void }) {
   const { s, lib, dispatch } = useGame()
   const bl = blockingThreads(s, lib)
   return (
-    <Modal title="Someone is still blocked" onClose={onClose}>
-      <p>
+    <Modal title={bl.length ? 'Someone is still blocked' : 'Move on?'} onClose={onClose}>
+      {!bl.length && <p>Lay the Current Scene in the story, slide bottom-edge Threads to the top edge and turn up a new Coming up.</p>}
+      <p hidden={!bl.length}>
         {bl.length} Thread{bl.length > 1 ? 's are' : ' is'} on the top edge of a character, so the party can't reach the Current Scene yet:
       </p>
-      <ul>
+      <ul hidden={!bl.length}>
         {bl.map((t) => (
           <li key={t.id}>
             {cardName(lib, t.card)}: {t.word ?? '?'} {t.text}
@@ -186,7 +142,7 @@ function MoveOnWarn({ onClose }: { onClose: () => void }) {
             onClose()
           }}
         >
-          Move on anyway
+          {bl.length ? 'Move on anyway' : 'Move on'}
         </button>
       </div>
     </Modal>
@@ -204,7 +160,7 @@ function NewGame({ onClose }: { onClose: () => void }) {
           className="primary"
           onClick={() => {
             dispatch({ type: 'newGame' })
-            setUi({ dialog: null, wizardHidden: null, selected: null })
+            setUi({ dialog: null, stageHidden: null })
           }}
         >
           New game
@@ -289,28 +245,28 @@ function Help({ onClose }: { onClose: () => void }) {
   return (
     <Modal title="How to use the table" onClose={onClose} wide>
       <div className="help">
-        <h3>Moving around</h3>
-        <p>Scroll (or two-finger swipe) to pan. Hold ⌘/Ctrl and scroll, or pinch, to zoom. Drag the empty background to move around. “Fit” shows the whole table.</p>
+        <h3>The table</h3>
+        <ul>
+          <li><b>The story</b> runs left to right: one column per Scene. Cards brought in during a Scene (an Out of the Blue card, an Item nobody holds) go in the column under it. <b>Current</b> and <b>Coming up</b> are labelled; the Outcome sits at the far end.</li>
+          <li><b>Your character</b> sits in your area, with its Want, Fear and any Items you hold tucked underneath.</li>
+          <li><b>Decks</b> you use during play (Items, Out of the Blue, Threads) are on the right. <b>More decks…</b> opens the rest.</li>
+        </ul>
         <h3>Cards</h3>
         <ul>
-          <li><b>Draw:</b> drag a card off any deck to where you want it, or click a deck for options (your area, the table, under a card, a specific card, shuffle).</li>
-          <li><b>Move:</b> drag. Drop onto another card to <b>tuck</b> it underneath (it then moves with that card). Drag a tucked card's strip out to untuck it.</li>
-          <li><b>Put back:</b> drop a card onto a deck to put it on top, or right-click → Put back (top, bottom or shuffled in).</li>
-          <li><b>Read:</b> hover over any card to read it in the side panel. Double-click or press Space for a big view.</li>
-          <li><b>Right-click</b> a card (or click it and use the side panel) for everything else: flip, reverse, Threads, send to a player…</li>
-          <li><b>Shortcuts</b> while hovering a card: F flip · R reverse · T Thread (top) · B Thread (bottom) · Space big view. ⌘/Ctrl+Z undoes.</li>
+          <li><b>Hover</b> over any card to see it enlarged. <b>Click</b> a card for everything you can do with it.</li>
+          <li><b>Draw:</b> drag a card off a deck to where you want it, or click a deck for options.</li>
+          <li><b>Move:</b> drag. Drop on a player's area to give it to their character, onto a card in the cast to tuck it, or anywhere in the story to place it in that column. Drag a tucked card's strip to take it out.</li>
+          <li><b>Put back:</b> drop a card onto a deck to put it on top, or click it → Put back.</li>
+          <li><b>Shortcuts</b> while hovering a card: F flip · R reverse · T Thread · B bottom-edge Thread · Space big view. ⌘/Ctrl+Z undoes.</li>
         </ul>
         <h3>Threads</h3>
         <ul>
-          <li>Drag a Thread from the supply onto a card (drop on the lower half of a character for the bottom edge), or right-click a card → Add Thread.</li>
-          <li>Pick a question word; typing the question is optional.</li>
-          <li>Click a Thread tab to edit, move edge, remove or close it. Use <b>Close Threads</b> in the top bar to close several at once with one bridge.</li>
-          <li>Threads with a glowing outline were opened this turn. Red-outlined ones on a character's top edge are blocking.</li>
+          <li>Drag a Thread from the supply onto a card (drop on the lower half of a character for the bottom edge), or click a card → Add Thread.</li>
+          <li>Pick a question word; typing the question is optional. Click a Thread tab to edit, move, remove or close it.</li>
+          <li>Glowing Threads were opened this turn. Red-outlined ones on a character's top edge are blocking.</li>
         </ul>
-        <h3>Turns and helpers</h3>
-        <p>
-          <b>Move on</b> does turn step 1 in one go. <b>Stuck?</b> draws Out of the Blue for everyone to see. <b>End turn</b> passes play on. Click a player's name for turn-order options. Anything can be undone; the log shows who did what.
-        </p>
+        <h3>The guide</h3>
+        <p>The bar under the top bar always says what phase you're in, whose go it is and what to do next. Anyone can press its buttons, and you can always do things by hand instead. “Hide tips” keeps just the essentials.</p>
       </div>
     </Modal>
   )

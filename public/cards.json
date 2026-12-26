@@ -3,7 +3,7 @@
   "notes": "All card text for the story game. Every card has an optional 'image' field (null for now) for artwork supplied later.",
   "decks": {
     "arcana": {
-      "label": "Arcana",
+      "label": "Characters",
       "colors": {
         "bg": "#DCEBFF",
         "fg": "#2457A6"

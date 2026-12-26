@@ -16,7 +16,6 @@ export type Pick = { kind: 'tuck'; card: string } | { kind: 'drawUnder'; pile: s
 
 export type Dialog =
   | { kind: 'close'; preselect: string[] }
-  | { kind: 'item' }
   | { kind: 'moveOnWarn' }
   | { kind: 'newGame' }
   | { kind: 'profile' }
@@ -25,17 +24,18 @@ export type Dialog =
   | { kind: 'bigCard'; id: string }
 
 export interface Ui {
-  selected: string | null
   hover: string | null
   menu: Menu | null
   threadEdit: ThreadEdit | null
   pick: Pick | null
   dialog: Dialog | null
-  /** The game number the setup panel was hidden for, so a new game shows it again. */
-  wizardHidden: number | null
+  drawerOpen: boolean
+  historyOpen: boolean
+  /** The setup step whose full-screen panel was hidden to look at the table. */
+  stageHidden: string | null
 }
 
-export const initialUi: Ui = { selected: null, hover: null, menu: null, threadEdit: null, pick: null, dialog: null, wizardHidden: null }
+export const initialUi: Ui = { hover: null, menu: null, threadEdit: null, pick: null, dialog: null, drawerOpen: false, historyOpen: false, stageHidden: null }
 
 export interface GameCtx {
   s: GameState
@@ -49,6 +49,9 @@ export interface GameCtx {
   ui: Ui
   setUi: (patch: Partial<Ui>) => void
   switchPlayer: () => void
+  /** Show the explanation lines in the guide (a per-browser preference). */
+  explain: boolean
+  setExplain: (v: boolean) => void
 }
 
 export const Ctx = createContext<GameCtx | null>(null)

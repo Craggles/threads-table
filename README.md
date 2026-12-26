@@ -9,18 +9,27 @@ A shared online table for play-testing the Threads storytelling card game with 2
 
 1. Open the site and click **Create a room**.
 2. Click **Copy room link** (top left) and send it to the others. They open it, type a name and pick a colour.
-3. Follow the **Setup** panel (deal characters → Villain → Thing → Scenes → Start turn 1). Every step can be undone, and you can always move things by hand.
-4. Open **☰ → How to use the table** for the controls. In short:
-   - **Drag** cards off decks and around the table. Drop a card **onto** another card to tuck it underneath. Drop it on a deck to put it back on top.
-   - **Hover** over a card to read it in the side panel. **Right-click** a card for everything else.
-   - **Shortcuts** while hovering over a card: `F` flip · `R` reverse · `T` Thread · `B` bottom-edge Thread · `Space` big view · `⌘/Ctrl+Z` undo.
-   - **Scroll** to pan. **⌘/Ctrl + scroll** (or pinch) to zoom. **Fit** shows the whole table.
+3. **Setup is guided.** Full-screen steps walk everyone through it together: characters (each player introduces theirs), the Villain and the Thing, opening Threads, then the Scenes. Then the table appears and you place the first Threads.
+4. **During play,** the bar under the top bar always says what phase you're in, whose go it is and what to do next. Anyone can press its buttons, and you can always do things by hand instead. **Hide tips** keeps just the essentials.
+
+The table:
+
+- **The story** runs left to right, with one column per Scene. **Current** and **Coming up** are labelled. Cards brought in during a Scene (an Out of the Blue card, or an Item nobody's holding) go in the column under that Scene. The Outcome sits at the far end.
+- **Your character** sits in your area, with its Want, Fear and any Items you hold tucked underneath.
+- **The decks you use during play** (Items, Out of the Blue, Threads) are on the right. **More decks…** opens the rest.
+
+Controls:
+
+- **Hover** over any card to see it enlarged. **Click** a card for everything you can do with it.
+- **Drag** cards off decks and around the table. Drop a card on a player's area to give it to their character. Drop it on a deck to put it back on top.
+- **Shortcuts** while hovering over a card: `F` flip · `R` reverse · `T` Thread · `B` bottom-edge Thread · `Space` big view · `⌘/Ctrl+Z` undo.
+- The bottom bar shows the last thing that happened, with **Undo** and the full **History**.
 
 Refreshing the page or coming back later puts you straight back at the table. If you're on a different computer, pick your name from the list on the join screen.
 
 ## Editing the cards
 
-All card text lives in **`public/cards.json`**. Edit it on GitHub (open the file, click the pencil, then **Commit changes**). The site rebuilds in about a minute. Reload the page to see the new text.
+All card text lives in **`public/cards.json`** (deck names too: the Arcana deck is labelled "Characters" there). Edit it on GitHub (open the file, click the pencil, then **Commit changes**). The site rebuilds in about a minute. Reload the page to see the new text.
 
 - Text changes show up immediately, even in a game that's already running.
 - **Added or removed cards** only appear after **☰ → New game** (a running game keeps the cards it started with).

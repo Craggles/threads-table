@@ -4,12 +4,12 @@ import { isCharacter, type Action } from '../game/reducer'
 import type { GameState } from '../game/state'
 import { Dialogs } from './Dialogs'
 import { Ctx, initialUi, type GameCtx, type Ui } from './GameContext'
+import { GuideBar, Stage } from './Guide'
 import { Menus } from './Menus'
-import { EndGame, Spotlight, Wizard } from './Overlays'
-import { Sidebar } from './Sidebar'
+import { EndGame, Spotlight } from './Overlays'
 import { Table } from './Table'
 import { ThreadEditor } from './ThreadEditor'
-import { TopBar } from './TopBar'
+import { BottomBar, History, TopBar } from './TopBar'
 
 interface Props {
   s: GameState
@@ -23,23 +23,42 @@ interface Props {
   switchPlayer: () => void
 }
 
+function readExplain() {
+  try {
+    return localStorage.getItem('threads.explain') !== 'off'
+  } catch {
+    return true
+  }
+}
+
 export function Game(props: Props) {
   const [ui, setUiState] = useState<Ui>(initialUi)
   const setUi = useCallback((patch: Partial<Ui>) => setUiState((u) => ({ ...u, ...patch })), [])
-  const g: GameCtx = useMemo(() => ({ ...props, ui, setUi }), [props, ui, setUi])
+  const [explain, setExplainState] = useState(readExplain)
+  const setExplain = useCallback((v: boolean) => {
+    setExplainState(v)
+    try {
+      localStorage.setItem('threads.explain', v ? 'on' : 'off')
+    } catch {
+      /* preference just won't be remembered */
+    }
+  }, [])
+  const g: GameCtx = useMemo(() => ({ ...props, ui, setUi, explain, setExplain }), [props, ui, setUi, explain, setExplain])
   useShortcuts(g)
 
   return (
     <Ctx.Provider value={g}>
       <div className="game">
         <TopBar />
+        <GuideBar />
         <div className="main">
           <div className="table-wrap">
             <Table />
-            <Wizard />
           </div>
-          <Sidebar />
+          <History />
         </div>
+        <BottomBar />
+        <Stage />
         <Menus />
         <ThreadEditor />
         <Dialogs />
@@ -61,12 +80,12 @@ function useShortcuts(g: GameCtx) {
         return
       }
       if (e.key === 'Escape') {
-        g.setUi({ pick: null, menu: null, threadEdit: null, dialog: null })
+        g.setUi({ pick: null, menu: null, threadEdit: null, dialog: null, drawerOpen: false })
         return
       }
       if (e.metaKey || e.ctrlKey || e.altKey) return
-      const id = (g.ui.hover && g.s.cards[g.ui.hover] ? g.ui.hover : null) ?? g.ui.selected
-      if (!id || !g.s.cards[id] || g.s.cards[id].loc.t === 'pile') return
+      const id = g.ui.hover && g.s.cards[g.ui.hover] ? g.ui.hover : null
+      if (!id || g.s.cards[id].loc.t === 'pile') return
       const at = { x: window.innerWidth / 2 - 150, y: window.innerHeight / 3 }
       switch (e.key.toLowerCase()) {
         case 'f':

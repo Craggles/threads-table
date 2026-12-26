@@ -96,27 +96,18 @@ function pileItems(g: ReturnType<typeof useGame>, pile: string) {
   const { s, lib, dispatch, setUi, me } = g
   const deck = lib.decks[pile]
   const n = s.piles[pile]?.length ?? 0
-  const title = `${pile === 'scenePile' ? 'Scene pile' : pile === 'discard' ? 'Discard pile' : deck?.label} (${n})`
+  const title = `${pile === 'scenePile' ? 'Scenes left' : pile === 'discard' ? 'Discard pile' : deck?.label} (${n})`
   const active = activePlayer(s)
   const items: MenuItem[] = []
+  const after = () => setUi({ drawerOpen: false })
   if (n) {
-    items.push({ label: 'Draw to my area', run: () => dispatch({ type: 'draw', pile, to: { t: 'player', pid: me } }) })
-    if (active && active !== me) items.push({ label: `Draw to ${s.players[active]?.name}'s area`, run: () => dispatch({ type: 'draw', pile, to: { t: 'player', pid: active } }) })
-    items.push(
-      { label: 'Draw to the table', run: () => dispatch({ type: 'draw', pile, to: { t: 'table' } }) },
-      { label: 'Draw face down to the table', run: () => dispatch({ type: 'draw', pile, to: { t: 'table' }, faceDown: true }) },
-      { label: 'Draw and tuck under a card…', run: () => setUi({ pick: { kind: 'drawUnder', pile } }) },
-    )
-    if (deck?.reversible) {
-      items.push({ label: 'Draw as it falls (random way up) to the table', run: () => dispatch({ type: 'draw', pile, to: { t: 'table' }, fall: true }) })
-    }
-    if (pile === 'scenePile' || deck?.kind === 'scene') {
-      items.push(
-        { label: 'Draw to Current', run: () => dispatch({ type: 'draw', pile, to: { t: 'zone', zone: 'current', x: 0, y: 0 } }) },
-        { label: 'Draw to Coming up', run: () => dispatch({ type: 'draw', pile, to: { t: 'zone', zone: 'coming', x: 0, y: 0 } }) },
-      )
-    }
-    items.push({ label: 'Take a specific card…', run: () => setUi({ dialog: { kind: 'pickCard', pile } }) })
+    items.push({ label: 'Draw into the story (under Current)', run: () => (dispatch({ type: 'draw', pile, to: { t: 'table' } }), after()) })
+    items.push({ label: 'Draw to my character', run: () => (dispatch({ type: 'draw', pile, to: { t: 'player', pid: me } }), after()) })
+    if (active && active !== me) items.push({ label: `Draw to ${s.players[active]?.name}'s character`, run: () => (dispatch({ type: 'draw', pile, to: { t: 'player', pid: active } }), after()) })
+    items.push({ label: 'Draw and tuck under a card…', run: () => setUi({ pick: { kind: 'drawUnder', pile }, drawerOpen: false }) })
+    if (deck?.reversible) items.push({ label: 'Draw as it falls (random way up)', run: () => (dispatch({ type: 'draw', pile, to: { t: 'table' }, fall: true }), after()) })
+    items.push({ label: 'Draw face down', run: () => (dispatch({ type: 'draw', pile, to: { t: 'table' }, faceDown: true }), after()) })
+    items.push({ label: 'Take a specific card…', run: () => setUi({ dialog: { kind: 'pickCard', pile }, drawerOpen: false }) })
     items.push({ label: 'Shuffle', run: () => dispatch({ type: 'shuffle', pile }) })
   } else {
     items.push({ label: 'This pile is empty' })

@@ -48,7 +48,12 @@ export interface GameState {
   schema: 1
   gameNo: number
   phase: 'setup' | 'play' | 'ended'
-  setupStep: number
+  /** Where the guide is: a setup step or a turn step (see STEPS in guide.ts). */
+  step: Step
+  /** During the character introductions: which player (index in order) is introducing. */
+  stageIdx: number
+  /** Story column of the Current Scene. Coming up is the column after it. */
+  currentCol: number
   players: Record<string, Player>
   order: string[]
   turnIndex: number
@@ -59,12 +64,23 @@ export interface GameState {
   collected: ClosedThread[]
   z: number
   seq: number
-  tableSlot: number
   spotlight: { card: string; by: string | null } | null
   votes: Record<string, string>
   votesRevealed: boolean
   log: LogEntry[]
 }
+
+export type Step =
+  | 'players'
+  | 'characters'
+  | 'villain'
+  | 'villainThreads'
+  | 'scenes'
+  | 'firstThreads'
+  | 'moveOn'
+  | 'problems'
+  | 'bridge'
+  | 'opened'
 
 export const PLAYER_COLORS = ['#E4572E', '#2E86AB', '#7FB800', '#B07BAC', '#F2A541', '#17BEBB', '#D7263D', '#8D6A9F']
 export const MAX_PLAYERS = 6

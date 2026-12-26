@@ -29,28 +29,20 @@ export function cardActions(g: GameCtx, id: string, at: { x: number; y: number }
   }
   items.push({ label: 'View large', hint: 'Space', run: () => setUi({ dialog: { kind: 'bigCard', id }, menu: null }) })
   if (c.loc.t === 'tuck') {
-    const loc = s.cards[c.loc.parent]?.loc
-    items.push({
-      label: 'Untuck',
-      run: () =>
-        dispatch({
-          type: 'move',
-          card: id,
-          to: loc && loc.t === 'zone' && loc.zone !== 'storyline' && !(loc.zone in SLOT_NAMES) ? { t: 'zone', zone: loc.zone, x: loc.x + 30, y: loc.y + 40 } : { t: 'table' },
-        }),
-    })
+    items.push({ label: 'Untuck (into the story)', run: () => dispatch({ type: 'move', card: id, to: { t: 'table' } }) })
   } else {
     items.push({ label: 'Tuck under another card…', run: () => setUi({ pick: { kind: 'tuck', card: id }, menu: null }) })
   }
   items.push({
     label: 'Send to',
     children: [
-      ...s.order.map((pid) => ({ label: `${s.players[pid]?.name}'s area`, run: () => dispatch({ type: 'move', card: id, to: { t: 'player', pid } }) })),
-      { label: 'The table', run: () => dispatch({ type: 'move', card: id, to: { t: 'table' } }) },
-      { label: 'Current', run: () => dispatch({ type: 'move', card: id, to: { t: 'zone', zone: 'current', x: 0, y: 0 } }) },
-      { label: 'Coming up', run: () => dispatch({ type: 'move', card: id, to: { t: 'zone', zone: 'coming', x: 0, y: 0 } }) },
-      { label: 'End of the story line', run: () => dispatch({ type: 'move', card: id, to: { t: 'zone', zone: 'storyline', x: Infinity, y: 0 } }) },
+      ...s.order.map((pid) => ({ label: `${s.players[pid]?.name}'s character`, run: () => dispatch({ type: 'move', card: id, to: { t: 'player', pid } }) })),
+      { label: 'The story (under Current)', run: () => dispatch({ type: 'move', card: id, to: { t: 'table' } }) },
+      { label: 'Current Scene', run: () => dispatch({ type: 'move', card: id, to: { t: 'zone', zone: 'story', x: s.currentCol, y: 0 } }) },
+      { label: 'Coming up', run: () => dispatch({ type: 'move', card: id, to: { t: 'zone', zone: 'story', x: s.currentCol + 1, y: 0 } }) },
       { label: 'The Outcome', run: () => dispatch({ type: 'move', card: id, to: { t: 'zone', zone: 'outcome', x: 0, y: 0 } }) },
+      { label: 'The Villain', run: () => dispatch({ type: 'move', card: id, to: { t: 'zone', zone: 'villain', x: 0, y: 0 } }) },
+      { label: 'The Thing', run: () => dispatch({ type: 'move', card: id, to: { t: 'zone', zone: 'thing', x: 0, y: 0 } }) },
     ],
   })
   items.push({
@@ -66,4 +58,3 @@ export function cardActions(g: GameCtx, id: string, at: { x: number; y: number }
   return items
 }
 
-const SLOT_NAMES = { outcome: 1, current: 1, coming: 1, villain: 1, thing: 1 }
