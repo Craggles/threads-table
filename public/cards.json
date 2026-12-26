@@ -1,0 +1,1258 @@
+{
+  "version": "0.4",
+  "notes": "All card text for the story game. Every card has an optional 'image' field (null for now) for artwork supplied later.",
+  "decks": {
+    "arcana": {
+      "label": "Arcana",
+      "colors": {
+        "bg": "#DCEBFF",
+        "fg": "#2457A6"
+      },
+      "reversible": true,
+      "cards": [
+        {
+          "id": "arcana-the-fool",
+          "name": "The Fool",
+          "upright": "The beginner. Throws themselves at every new thing, ready or not.",
+          "reversed": "The reckless one. Keeps leaping, and others pay for it.",
+          "image": null
+        },
+        {
+          "id": "arcana-the-magician",
+          "name": "The Magician",
+          "upright": "The schemer. Has a trick for everything and makes things happen.",
+          "reversed": "The con artist. Every trick is for themselves.",
+          "image": null
+        },
+        {
+          "id": "arcana-the-high-priestess",
+          "name": "The High Priestess",
+          "upright": "The keeper of secrets. Knows more than they’ll say.",
+          "reversed": "The liar. Their secrets are hurting people.",
+          "image": null
+        },
+        {
+          "id": "arcana-the-empress",
+          "name": "The Empress",
+          "upright": "The nurturer. Looks after everyone; fierce when they’re threatened.",
+          "reversed": "The smotherer. Controls everyone “for their own good.”",
+          "image": null
+        },
+        {
+          "id": "arcana-the-emperor",
+          "name": "The Emperor",
+          "upright": "The leader. Takes charge, needs order, carries the weight.",
+          "reversed": "The tyrant. Order matters more than people.",
+          "image": null
+        },
+        {
+          "id": "arcana-the-hierophant",
+          "name": "The Hierophant",
+          "upright": "The believer. Lives by a faith, a tradition or a code.",
+          "reversed": "The zealot, or the one who’s lost their faith.",
+          "image": null
+        },
+        {
+          "id": "arcana-the-lovers",
+          "name": "The Lovers",
+          "upright": "The devoted one. Lives for someone, and may have to choose.",
+          "reversed": "The one who chose wrong, and knows it.",
+          "image": null
+        },
+        {
+          "id": "arcana-the-chariot",
+          "name": "The Chariot",
+          "upright": "The driven one. Charges at the goal and hates standing still.",
+          "reversed": "The runaway. Driving hard, in the wrong direction.",
+          "image": null
+        },
+        {
+          "id": "arcana-strength",
+          "name": "Strength",
+          "upright": "The gentle one. Stands their ground without raising their voice.",
+          "reversed": "The bully, or the one who’s lost their nerve.",
+          "image": null
+        },
+        {
+          "id": "arcana-the-hermit",
+          "name": "The Hermit",
+          "upright": "The loner. Guards their solitude, and everything they’ve learned in it.",
+          "reversed": "The exile. Alone, but not by choice.",
+          "image": null
+        },
+        {
+          "id": "arcana-wheel-of-fortune",
+          "name": "Wheel of Fortune",
+          "upright": "The gambler. Trusts luck; their fortunes rise and fall.",
+          "reversed": "The unlucky one. Nothing ever goes their way.",
+          "image": null
+        },
+        {
+          "id": "arcana-justice",
+          "name": "Justice",
+          "upright": "The judge. Needs things to be fair, and will make them fair.",
+          "reversed": "The hypocrite. Judges everyone but themselves.",
+          "image": null
+        },
+        {
+          "id": "arcana-the-hanged-man",
+          "name": "The Hanged Man",
+          "upright": "The one who’s stopped. Won’t act until they’re certain, and won’t let anyone else act either.",
+          "reversed": "The one who’s given up. Sees no point in anything, and drags everyone down with them.",
+          "image": null
+        },
+        {
+          "id": "arcana-death",
+          "name": "Death",
+          "upright": "The one whose old life ended. Something new is starting.",
+          "reversed": "The one who won’t let the past die.",
+          "image": null
+        },
+        {
+          "id": "arcana-temperance",
+          "name": "Temperance",
+          "upright": "The peacemaker. Finds the middle ground; holds the group together.",
+          "reversed": "The extremist. All or nothing, no middle ground.",
+          "image": null
+        },
+        {
+          "id": "arcana-the-devil",
+          "name": "The Devil",
+          "upright": "The tempted one. Bound to a vice, a deal or a debt.",
+          "reversed": "The one breaking free from a vice, a deal or a debt, whatever it takes.",
+          "image": null
+        },
+        {
+          "id": "arcana-the-tower",
+          "name": "The Tower",
+          "upright": "The broken one. Their world fell apart, and they’re still standing in it.",
+          "reversed": "The one who saw the collapse coming and said nothing.",
+          "image": null
+        },
+        {
+          "id": "arcana-the-star",
+          "name": "The Star",
+          "upright": "The hopeful one. Believes it’ll work out, even now.",
+          "reversed": "The hopeless one. Stopped believing long ago.",
+          "image": null
+        },
+        {
+          "id": "arcana-the-moon",
+          "name": "The Moon",
+          "upright": "The haunted one. Troubled by dreams, doubts, or something they can’t name.",
+          "reversed": "The one waking up, and determined to make everyone else see it too.",
+          "image": null
+        },
+        {
+          "id": "arcana-the-sun",
+          "name": "The Sun",
+          "upright": "The joyful one. Warm, open, impossible to dislike.",
+          "reversed": "The mask. Cheerful on the outside, falling apart inside.",
+          "image": null
+        },
+        {
+          "id": "arcana-judgement",
+          "name": "Judgement",
+          "upright": "The called one. Summoned to something bigger, or made to answer for their past.",
+          "reversed": "The one avoiding the call, or running from their past.",
+          "image": null
+        },
+        {
+          "id": "arcana-the-world",
+          "name": "The World",
+          "upright": "The one who’s done it all. Well travelled, looking for one last thing.",
+          "reversed": "The one who never finished. Unfinished business everywhere.",
+          "image": null
+        }
+      ]
+    },
+    "wants": {
+      "label": "Wants",
+      "colors": {
+        "bg": "#DDF5DD",
+        "fg": "#2E7D32"
+      },
+      "cards": [
+        {
+          "id": "want-belonging",
+          "name": "Belonging",
+          "text": "A place or people to call their own.",
+          "image": null
+        },
+        {
+          "id": "want-freedom",
+          "name": "Freedom",
+          "text": "To answer to no one.",
+          "image": null
+        },
+        {
+          "id": "want-revenge",
+          "name": "Revenge",
+          "text": "To make someone pay.",
+          "image": null
+        },
+        {
+          "id": "want-redemption",
+          "name": "Redemption",
+          "text": "To make up for something they did.",
+          "image": null
+        },
+        {
+          "id": "want-recognition",
+          "name": "Recognition",
+          "text": "To be seen and respected.",
+          "image": null
+        },
+        {
+          "id": "want-wealth",
+          "name": "Wealth",
+          "text": "Money and comfort.",
+          "image": null
+        },
+        {
+          "id": "want-power",
+          "name": "Power",
+          "text": "To be the one who decides.",
+          "image": null
+        },
+        {
+          "id": "want-truth",
+          "name": "Truth",
+          "text": "To find out what really happened.",
+          "image": null
+        },
+        {
+          "id": "want-love",
+          "name": "Love",
+          "text": "To be with someone, or win them back.",
+          "image": null
+        },
+        {
+          "id": "want-protection",
+          "name": "Protection",
+          "text": "To keep someone safe.",
+          "image": null
+        },
+        {
+          "id": "want-adventure",
+          "name": "Adventure",
+          "text": "Something, anything, exciting.",
+          "image": null
+        },
+        {
+          "id": "want-peace",
+          "name": "Peace",
+          "text": "To finally rest, once one last thing is done.",
+          "image": null
+        },
+        {
+          "id": "want-righting-a-wrong",
+          "name": "Righting a Wrong",
+          "text": "Something specific happened, and they want it fixed.",
+          "image": null
+        }
+      ]
+    },
+    "fears": {
+      "label": "Fears",
+      "colors": {
+        "bg": "#E3E6EE",
+        "fg": "#3D4A63"
+      },
+      "cards": [
+        {
+          "id": "fear-being-alone",
+          "name": "Being alone",
+          "text": "Hates splitting up or being left behind.",
+          "image": null
+        },
+        {
+          "id": "fear-failing-when-it-matters",
+          "name": "Failing when it matters",
+          "text": "Avoids being the one everyone’s counting on.",
+          "image": null
+        },
+        {
+          "id": "fear-being-powerless",
+          "name": "Being powerless",
+          "text": "Won’t hand over control.",
+          "image": null
+        },
+        {
+          "id": "fear-losing-someone",
+          "name": "Losing someone",
+          "text": "Won’t put the people they care about at risk.",
+          "image": null
+        },
+        {
+          "id": "fear-being-forgotten",
+          "name": "Being forgotten",
+          "text": "Can’t stand being sidelined, or playing it safe.",
+          "image": null
+        },
+        {
+          "id": "fear-the-past-catching-up",
+          "name": "The past catching up",
+          "text": "Avoids old places and old faces.",
+          "image": null
+        },
+        {
+          "id": "fear-being-trapped",
+          "name": "Being trapped",
+          "text": "Won’t go anywhere without a way out.",
+          "image": null
+        },
+        {
+          "id": "fear-being-found-out",
+          "name": "Being found out",
+          "text": "Has a secret. Avoids anyone who might know it.",
+          "image": null
+        },
+        {
+          "id": "fear-becoming-like-someone-they-hate",
+          "name": "Becoming like someone they hate",
+          "text": "Won’t do what that person would do.",
+          "image": null
+        },
+        {
+          "id": "fear-hurting-the-wrong-person",
+          "name": "Hurting the wrong person",
+          "text": "Won’t fight when innocents are near.",
+          "image": null
+        },
+        {
+          "id": "fear-trusting-the-wrong-person",
+          "name": "Trusting the wrong person",
+          "text": "Won’t rely on strangers or deals.",
+          "image": null
+        },
+        {
+          "id": "fear-dishonour",
+          "name": "Dishonour",
+          "text": "Won’t break their word, their oath or their code.",
+          "image": null
+        },
+        {
+          "id": "fear-dying-before-its-done",
+          "name": "Dying before it’s done",
+          "text": "Won’t risk their life until they’ve got what they want.",
+          "image": null
+        }
+      ]
+    },
+    "things": {
+      "label": "The Thing",
+      "colors": {
+        "bg": "#EEF2D0",
+        "fg": "#5D6B12"
+      },
+      "cards": [
+        {
+          "id": "thing-the-seat-at-the-top",
+          "name": "The Seat at the Top",
+          "group": "Power",
+          "text": "The throne, the captaincy, whatever rules here.",
+          "image": null
+        },
+        {
+          "id": "thing-control-of-what-everyone-needs",
+          "name": "Control of What Everyone Needs",
+          "group": "Power",
+          "text": "The water, the food, the only road.",
+          "image": null
+        },
+        {
+          "id": "thing-the-army",
+          "name": "The Army",
+          "group": "Power",
+          "text": "Whoever has it wins.",
+          "image": null
+        },
+        {
+          "id": "thing-the-heir",
+          "name": "The Heir",
+          "group": "People",
+          "text": "Someone who’ll inherit everything.",
+          "image": null
+        },
+        {
+          "id": "thing-the-one-who-knows",
+          "name": "The One Who Knows",
+          "group": "People",
+          "text": "The answer is in someone’s head.",
+          "image": null
+        },
+        {
+          "id": "thing-someones-child",
+          "name": "Someone’s Child",
+          "group": "People",
+          "text": "And two people claim them.",
+          "image": null
+        },
+        {
+          "id": "thing-the-last-safe-place",
+          "name": "The Last Safe Place",
+          "group": "Places",
+          "text": "Everyone wants in.",
+          "image": null
+        },
+        {
+          "id": "thing-the-way-home",
+          "name": "The Way Home",
+          "group": "Places",
+          "text": "For someone who’s been lost a long time.",
+          "image": null
+        },
+        {
+          "id": "thing-the-place-on-no-map",
+          "name": "The Place on No Map",
+          "group": "Places",
+          "text": "If it’s real, it changes everything.",
+          "image": null
+        },
+        {
+          "id": "thing-the-truth",
+          "name": "The Truth",
+          "group": "Knowledge",
+          "text": "About what really happened.",
+          "image": null
+        },
+        {
+          "id": "thing-a-true-name",
+          "name": "A True Name",
+          "group": "Knowledge",
+          "text": "Who someone really is.",
+          "image": null
+        },
+        {
+          "id": "thing-the-secret",
+          "name": "The Secret",
+          "group": "Knowledge",
+          "text": "The one that would bring someone down.",
+          "image": null
+        },
+        {
+          "id": "thing-where-its-hidden",
+          "name": "Where It’s Hidden",
+          "group": "Knowledge",
+          "text": "The location of something even bigger.",
+          "image": null
+        },
+        {
+          "id": "thing-a-cure",
+          "name": "A Cure",
+          "group": "Hopes",
+          "text": "For a sickness, a curse, a wound.",
+          "image": null
+        },
+        {
+          "id": "thing-a-second-chance",
+          "name": "A Second Chance",
+          "group": "Hopes",
+          "text": "To undo one thing.",
+          "image": null
+        },
+        {
+          "id": "thing-forever",
+          "name": "Forever",
+          "group": "Hopes",
+          "text": "A long life, a legacy, never being forgotten.",
+          "image": null
+        },
+        {
+          "id": "thing-freedom",
+          "name": "Freedom",
+          "group": "Hopes",
+          "text": "For a person, a people or a place.",
+          "image": null
+        },
+        {
+          "id": "thing-an-object-of-power",
+          "name": "An Object of Power",
+          "group": "Objects",
+          "text": "It’s far more than it looks.",
+          "image": null,
+          "note": "Draw an Item."
+        }
+      ]
+    },
+    "scenes_opening": {
+      "label": "Scenes · Opening",
+      "colors": {
+        "bg": "#FFE1CC",
+        "fg": "#B5541B"
+      },
+      "cards": [
+        {
+          "id": "open-the-gathering",
+          "name": "The Gathering",
+          "text": "The party must all end up in the same place, at the same time.",
+          "image": null
+        },
+        {
+          "id": "open-the-summons",
+          "name": "The Summons",
+          "text": "Someone offers the party a job. The party must accept it.",
+          "image": null
+        },
+        {
+          "id": "open-the-disaster",
+          "name": "The Disaster",
+          "text": "The party must survive the destruction of the place they’re in.",
+          "image": null
+        },
+        {
+          "id": "open-the-discovery",
+          "name": "The Discovery",
+          "text": "The party must find the Thing, and decide to keep it.",
+          "image": null
+        },
+        {
+          "id": "open-the-invitation",
+          "name": "The Invitation",
+          "text": "The party must accept an invitation from the Villain.",
+          "image": null
+        },
+        {
+          "id": "open-the-funeral",
+          "name": "The Funeral",
+          "text": "The party must attend the funeral of someone important to one of the characters.",
+          "image": null
+        }
+      ]
+    },
+    "scenes_middle": {
+      "label": "Scenes · Middle",
+      "colors": {
+        "bg": "#FFE1CC",
+        "fg": "#B5541B"
+      },
+      "cards": [
+        {
+          "id": "mid-the-crossroads",
+          "name": "The Crossroads",
+          "text": "The party must separate into two groups.",
+          "image": null
+        },
+        {
+          "id": "mid-the-deal",
+          "name": "The Deal",
+          "text": "The party must make a bargain with someone they don’t trust.",
+          "image": null,
+          "note": "Draw an Item: that’s what’s being offered."
+        },
+        {
+          "id": "mid-the-lions-den",
+          "name": "The Lion’s Den",
+          "text": "The party must go somewhere the Villain controls.",
+          "image": null
+        },
+        {
+          "id": "mid-the-return",
+          "name": "The Return",
+          "text": "The party must return somewhere one of them never wanted to see again.",
+          "image": null
+        },
+        {
+          "id": "mid-the-rival",
+          "name": "The Rival",
+          "text": "The party must work with someone else who wants the Thing.",
+          "image": null
+        },
+        {
+          "id": "mid-the-masquerade",
+          "name": "The Masquerade",
+          "text": "The party must pretend to be people they’re not.",
+          "image": null
+        },
+        {
+          "id": "mid-the-detour",
+          "name": "The Detour",
+          "text": "The party must abandon their plans to help strangers.",
+          "image": null
+        },
+        {
+          "id": "mid-the-silence",
+          "name": "The Silence",
+          "text": "The party must keep something from someone who trusts them.",
+          "image": null
+        },
+        {
+          "id": "mid-the-truce",
+          "name": "The Truce",
+          "text": "The party must share a meal with the Villain.",
+          "image": null
+        },
+        {
+          "id": "mid-the-hideout",
+          "name": "The Hideout",
+          "text": "The party must hide out with someone dangerous.",
+          "image": null
+        },
+        {
+          "id": "mid-the-price",
+          "name": "The Price",
+          "text": "The party must give up something precious.",
+          "image": null,
+          "note": "Draw an Item, or give up one already on the table."
+        },
+        {
+          "id": "mid-the-rescue",
+          "name": "The Rescue",
+          "text": "The party must get someone they care about out of somewhere they shouldn’t be.",
+          "image": null
+        },
+        {
+          "id": "mid-the-threshold",
+          "name": "The Threshold",
+          "text": "The party must follow a stranger somewhere nobody’s been.",
+          "image": null,
+          "note": "Draw an Item: that’s what they find."
+        },
+        {
+          "id": "mid-the-theft",
+          "name": "The Theft",
+          "text": "The party must take something from someone who has a right to it.",
+          "image": null,
+          "note": "Draw an Item: that’s what they take."
+        },
+        {
+          "id": "mid-the-stand",
+          "name": "The Stand",
+          "text": "The party must hold a place against far greater numbers.",
+          "image": null
+        },
+        {
+          "id": "mid-the-chase",
+          "name": "The Chase",
+          "text": "The party must catch someone before they get away.",
+          "image": null
+        },
+        {
+          "id": "mid-the-trial",
+          "name": "The Trial",
+          "text": "The party must stand accused in front of people who’ve already decided.",
+          "image": null
+        },
+        {
+          "id": "mid-the-test",
+          "name": "The Test",
+          "text": "The party must prove themselves to people who don’t want them.",
+          "image": null
+        },
+        {
+          "id": "mid-the-confession",
+          "name": "The Confession",
+          "text": "One of the party must tell the truth about something they’ve hidden.",
+          "image": null
+        },
+        {
+          "id": "mid-the-goodbye",
+          "name": "The Goodbye",
+          "text": "The party must leave someone behind.",
+          "image": null
+        },
+        {
+          "id": "mid-the-vigil",
+          "name": "The Vigil",
+          "text": "The party must do nothing while something bad happens.",
+          "image": null
+        },
+        {
+          "id": "mid-the-devils-errand",
+          "name": "The Devil’s Errand",
+          "text": "The party must help the Villain with something.",
+          "image": null
+        }
+      ]
+    },
+    "scenes_finale": {
+      "label": "Scenes · Finale",
+      "colors": {
+        "bg": "#FFCFC0",
+        "fg": "#A3361F"
+      },
+      "cards": [
+        {
+          "id": "fin-the-reckoning",
+          "name": "The Reckoning",
+          "text": "The party must face the Villain where they’re strongest.",
+          "image": null
+        },
+        {
+          "id": "fin-the-race",
+          "name": "The Race",
+          "text": "The party must reach the Thing before the Villain does.",
+          "image": null
+        },
+        {
+          "id": "fin-the-sacrifice",
+          "name": "The Sacrifice",
+          "text": "The party must give up the Thing to save someone.",
+          "image": null
+        },
+        {
+          "id": "fin-the-choice",
+          "name": "The Choice",
+          "text": "Someone the party cares about wants the Thing too. The party must choose between them.",
+          "image": null
+        },
+        {
+          "id": "fin-the-escape",
+          "name": "The Escape",
+          "text": "The party must get everyone out alive. No one gets left behind.",
+          "image": null
+        },
+        {
+          "id": "fin-the-peace",
+          "name": "The Peace",
+          "text": "The party must make peace with the Villain.",
+          "image": null
+        }
+      ]
+    },
+    "out_of_the_blue": {
+      "label": "Out of the Blue",
+      "colors": {
+        "bg": "#D6F2EF",
+        "fg": "#0F766E"
+      },
+      "cards": [
+        {
+          "id": "blue-a-stranger-who-knows-their-name",
+          "name": "A Stranger Who Knows Their Name",
+          "group": "People",
+          "text": "And won’t say how.",
+          "image": null
+        },
+        {
+          "id": "blue-an-old-friend",
+          "name": "An Old Friend",
+          "group": "People",
+          "text": "Someone from one character’s past turns up.",
+          "image": null
+        },
+        {
+          "id": "blue-a-deserter",
+          "name": "A Deserter",
+          "group": "People",
+          "text": "Someone from the Villain’s side wants out.",
+          "image": null
+        },
+        {
+          "id": "blue-someone-who-needs-help",
+          "name": "Someone Who Needs Help",
+          "group": "People",
+          "text": "They’re in trouble, and they’ve come to the party.",
+          "image": null
+        },
+        {
+          "id": "blue-a-messenger",
+          "name": "A Messenger",
+          "group": "People",
+          "text": "Someone’s sent word, and they’re waiting for an answer.",
+          "image": null
+        },
+        {
+          "id": "blue-a-witness",
+          "name": "A Witness",
+          "group": "People",
+          "text": "They saw something they shouldn’t have.",
+          "image": null
+        },
+        {
+          "id": "blue-found",
+          "name": "Found",
+          "group": "Objects",
+          "text": "It turns up in the wrong place.",
+          "image": null,
+          "note": "Draw an Item."
+        },
+        {
+          "id": "blue-left-behind",
+          "name": "Left Behind",
+          "group": "Objects",
+          "text": "Someone left it for them.",
+          "image": null,
+          "note": "Draw an Item."
+        },
+        {
+          "id": "blue-a-gift",
+          "name": "A Gift",
+          "group": "Objects",
+          "text": "From someone unexpected.",
+          "image": null,
+          "note": "Draw an Item."
+        },
+        {
+          "id": "blue-stolen",
+          "name": "Stolen",
+          "group": "Objects",
+          "text": "An Item on the table goes missing.",
+          "image": null
+        },
+        {
+          "id": "blue-broken-open",
+          "name": "Broken Open",
+          "group": "Objects",
+          "text": "An Item on the table breaks, and there’s something inside.",
+          "image": null
+        },
+        {
+          "id": "blue-bad-news",
+          "name": "Bad News",
+          "group": "News",
+          "text": "Something has happened to someone they care about.",
+          "image": null
+        },
+        {
+          "id": "blue-a-price-on-their-heads",
+          "name": "A Price on Their Heads",
+          "group": "News",
+          "text": "Someone’s offering money for the party.",
+          "image": null
+        },
+        {
+          "id": "blue-word-from-the-villain",
+          "name": "Word from the Villain",
+          "group": "News",
+          "text": "An offer, a threat, or both.",
+          "image": null
+        },
+        {
+          "id": "blue-a-rumour-thats-true",
+          "name": "A Rumour That’s True",
+          "group": "News",
+          "text": "And everyone’s talking about it.",
+          "image": null
+        },
+        {
+          "id": "blue-someone-has-died",
+          "name": "Someone Has Died",
+          "group": "News",
+          "text": "And it changes things.",
+          "image": null
+        },
+        {
+          "id": "blue-the-weather-turns",
+          "name": "The Weather Turns",
+          "group": "Circumstances",
+          "text": "Storm, snow, heat. Plans have to change.",
+          "image": null
+        },
+        {
+          "id": "blue-fire",
+          "name": "Fire",
+          "group": "Circumstances",
+          "text": "Something’s burning, and it matters what.",
+          "image": null
+        },
+        {
+          "id": "blue-the-way-back-is-gone",
+          "name": "The Way Back Is Gone",
+          "group": "Circumstances",
+          "text": "They can’t return the way they came.",
+          "image": null
+        },
+        {
+          "id": "blue-separated",
+          "name": "Separated",
+          "group": "Circumstances",
+          "text": "The party gets split up.",
+          "image": null
+        },
+        {
+          "id": "blue-times-up",
+          "name": "Time’s Up",
+          "group": "Circumstances",
+          "text": "Whatever was coming is happening now.",
+          "image": null
+        },
+        {
+          "id": "blue-the-crowd",
+          "name": "The Crowd",
+          "group": "Circumstances",
+          "text": "A festival, riot or market, with too many people to control.",
+          "image": null
+        },
+        {
+          "id": "blue-overheard",
+          "name": "Overheard",
+          "group": "Secrets",
+          "text": "Someone overhears a conversation they shouldn’t have.",
+          "image": null
+        },
+        {
+          "id": "blue-a-secret-slips-out",
+          "name": "A Secret Slips Out",
+          "group": "Secrets",
+          "text": "One character’s Fear becomes known to someone.",
+          "image": null
+        },
+        {
+          "id": "blue-the-records",
+          "name": "The Records",
+          "group": "Secrets",
+          "text": "Written proof of something turns up.",
+          "image": null
+        },
+        {
+          "id": "blue-someone-talks",
+          "name": "Someone Talks",
+          "group": "Secrets",
+          "text": "Someone admits to something, or gives someone else away.",
+          "image": null
+        }
+      ]
+    }
+  },
+  "items": {
+    "label": "Items",
+    "colors": {
+      "bg": "#FFF3C4",
+      "fg": "#8A6D00"
+    },
+    "suits": {
+      "cups": {
+        "label": "Cups",
+        "theme": "The heart: love, loyalty, memory",
+        "cards": [
+          {
+            "id": "item-cups-a-letter-that-was-never-sent",
+            "name": "A letter that was never sent",
+            "use": "Prove a feeling, or deliver it",
+            "asks": "Who was it for?",
+            "image": null
+          },
+          {
+            "id": "item-cups-a-ring-with-someone-elses-name-inside",
+            "name": "A ring with someone else’s name inside",
+            "use": "Prove a bond or an identity",
+            "asks": "Whose name?",
+            "image": null
+          },
+          {
+            "id": "item-cups-a-portrait-of-someone-everyone-thinks-is-dead",
+            "name": "A portrait of someone everyone thinks is dead",
+            "use": "Show it around",
+            "asks": "Are they?",
+            "image": null
+          },
+          {
+            "id": "item-cups-a-lock-of-hair-kept-carefully",
+            "name": "A lock of hair, kept carefully",
+            "use": "Prove you knew someone",
+            "asks": "Whose?",
+            "image": null
+          },
+          {
+            "id": "item-cups-something-alive-in-a-box",
+            "name": "Something alive in a box",
+            "use": "Care for it, trade it, set it free",
+            "asks": "What is it?",
+            "image": null
+          },
+          {
+            "id": "item-cups-a-wedding-gift-that-was-never-opened",
+            "name": "A wedding gift that was never opened",
+            "use": "Give it, open it",
+            "asks": "Whose wedding?",
+            "image": null
+          },
+          {
+            "id": "item-cups-a-childs-toy-worn-with-love",
+            "name": "A child’s toy, worn with love",
+            "use": "Find a family, win trust",
+            "asks": "Whose child?",
+            "image": null
+          },
+          {
+            "id": "item-cups-a-love-token-carved-with-two-initials",
+            "name": "A love token carved with two initials",
+            "use": "Prove a connection",
+            "asks": "Who are they?",
+            "image": null
+          },
+          {
+            "id": "item-cups-an-invitation-with-the-partys-names-on-it",
+            "name": "An invitation with the party’s names on it",
+            "use": "Get in",
+            "asks": "Who sent it?",
+            "image": null
+          },
+          {
+            "id": "item-cups-a-diary-with-the-last-pages-torn-out",
+            "name": "A diary with the last pages torn out",
+            "use": "Learn someone’s secrets",
+            "asks": "What happened next?",
+            "image": null
+          }
+        ]
+      },
+      "swords": {
+        "label": "Swords",
+        "theme": "Conflict and truth: fights, secrets, hard knowledge",
+        "cards": [
+          {
+            "id": "item-swords-a-broken-weapon-someone-refused-to-throw-away",
+            "name": "A broken weapon someone refused to throw away",
+            "use": "Repair it, return it",
+            "asks": "Why keep it?",
+            "image": null
+          },
+          {
+            "id": "item-swords-a-signed-debt",
+            "name": "A signed debt",
+            "use": "Leverage over someone",
+            "asks": "Who owes it?",
+            "image": null
+          },
+          {
+            "id": "item-swords-a-mask-of-a-face-people-would-recognise",
+            "name": "A mask of a face people would recognise",
+            "use": "Disguise",
+            "asks": "Whose face?",
+            "image": null
+          },
+          {
+            "id": "item-swords-a-vial-medicine-or-poison",
+            "name": "A vial: medicine or poison",
+            "use": "Heal, or harm",
+            "asks": "Which is it?",
+            "image": null
+          },
+          {
+            "id": "item-swords-a-book-in-a-language-almost-no-one-reads",
+            "name": "A book in a language almost no one reads",
+            "use": "Knowledge",
+            "asks": "Who can read it?",
+            "image": null
+          },
+          {
+            "id": "item-swords-a-confession-signed-but-never-delivered",
+            "name": "A confession, signed but never delivered",
+            "use": "Bring someone down",
+            "asks": "Who confessed?",
+            "image": null
+          },
+          {
+            "id": "item-swords-a-list-of-names-some-crossed-out",
+            "name": "A list of names, some crossed out",
+            "use": "Warn people, find people",
+            "asks": "What’s the list for?",
+            "image": null
+          },
+          {
+            "id": "item-swords-a-blade-thats-only-been-used-once",
+            "name": "A blade that’s only been used once",
+            "use": "Threaten, defend",
+            "asks": "Used on whom?",
+            "image": null
+          },
+          {
+            "id": "item-swords-plans-of-somewhere-well-guarded",
+            "name": "Plans of somewhere well guarded",
+            "use": "Get in, or get out",
+            "asks": "Who drew them?",
+            "image": null
+          },
+          {
+            "id": "item-swords-a-wanted-poster-with-the-wrong-face",
+            "name": "A wanted poster with the wrong face",
+            "use": "Clear a name, or frame one",
+            "asks": "Whose crime?",
+            "image": null
+          }
+        ]
+      },
+      "wands": {
+        "label": "Wands",
+        "theme": "Will and journeys: ambition, direction, action",
+        "cards": [
+          {
+            "id": "item-wands-a-key-and-no-one-knows-what-it-opens",
+            "name": "A key, and no one knows what it opens",
+            "use": "Open something",
+            "asks": "What does it open?",
+            "image": null
+          },
+          {
+            "id": "item-wands-a-map-with-a-piece-torn-off",
+            "name": "A map with a piece torn off",
+            "use": "Find the way",
+            "asks": "Where’s the rest?",
+            "image": null
+          },
+          {
+            "id": "item-wands-a-compass-that-always-points-to-the-same-place",
+            "name": "A compass that always points to the same place",
+            "use": "Follow it",
+            "asks": "To what?",
+            "image": null
+          },
+          {
+            "id": "item-wands-a-bell-that-someone-will-always-answer",
+            "name": "A bell that someone will always answer",
+            "use": "Summon help",
+            "asks": "Who comes?",
+            "image": null
+          },
+          {
+            "id": "item-wands-a-lantern-that-never-goes-out",
+            "name": "A lantern that never goes out",
+            "use": "Light the way",
+            "asks": "Who lit it?",
+            "image": null
+          },
+          {
+            "id": "item-wands-a-ticket-for-a-journey-that-leaves-tonight",
+            "name": "A ticket for a journey that leaves tonight",
+            "use": "Get away fast",
+            "asks": "Where to?",
+            "image": null
+          },
+          {
+            "id": "item-wands-a-flare-one-shot-and-someone-will-see-it",
+            "name": "A flare: one shot, and someone will see it",
+            "use": "Call for help",
+            "asks": "Who’s watching?",
+            "image": null
+          },
+          {
+            "id": "item-wands-the-banner-of-a-forgotten-cause",
+            "name": "The banner of a forgotten cause",
+            "use": "Rally people",
+            "asks": "Who still follows it?",
+            "image": null
+          },
+          {
+            "id": "item-wands-directions-in-someone-elses-handwriting",
+            "name": "Directions in someone else’s handwriting",
+            "use": "Find somewhere",
+            "asks": "Who wrote them?",
+            "image": null
+          },
+          {
+            "id": "item-wands-a-walking-stick-carved-with-every-place-its-been",
+            "name": "A walking stick carved with every place it’s been",
+            "use": "Prove a journey, retrace it",
+            "asks": "Whose travels?",
+            "image": null
+          }
+        ]
+      },
+      "pentacles": {
+        "label": "Pentacles",
+        "theme": "The material world: money, property, access",
+        "cards": [
+          {
+            "id": "item-pentacles-a-purse-of-coins-stamped-with-the-wrong-face",
+            "name": "A purse of coins stamped with the wrong face",
+            "use": "Pay, bribe",
+            "asks": "Whose face?",
+            "image": null
+          },
+          {
+            "id": "item-pentacles-a-locked-box-heavier-than-it-should-be",
+            "name": "A locked box, heavier than it should be",
+            "use": "Trade it, open it",
+            "asks": "What’s inside?",
+            "image": null
+          },
+          {
+            "id": "item-pentacles-a-pass-for-one",
+            "name": "A pass for one",
+            "use": "Get someone through",
+            "asks": "Who goes?",
+            "image": null
+          },
+          {
+            "id": "item-pentacles-a-seal-belonging-to-someone-powerful",
+            "name": "A seal belonging to someone powerful",
+            "use": "Authority, forgery",
+            "asks": "How did it get here?",
+            "image": null
+          },
+          {
+            "id": "item-pentacles-a-deed-to-a-building-nobodys-seen",
+            "name": "A deed to a building nobody’s seen",
+            "use": "Claim it",
+            "asks": "Where is it?",
+            "image": null
+          },
+          {
+            "id": "item-pentacles-a-jewel-too-valuable-to-sell",
+            "name": "A jewel too valuable to sell",
+            "use": "Trade, bribe, tempt",
+            "asks": "Stolen from whom?",
+            "image": null
+          },
+          {
+            "id": "item-pentacles-a-uniform-that-gets-you-anywhere",
+            "name": "A uniform that gets you anywhere",
+            "use": "Walk straight in",
+            "asks": "Whose was it?",
+            "image": null
+          },
+          {
+            "id": "item-pentacles-a-ledger-of-whos-paid-whom",
+            "name": "A ledger of who’s paid whom",
+            "use": "Leverage, proof",
+            "asks": "Whose accounts?",
+            "image": null
+          },
+          {
+            "id": "item-pentacles-a-will-still-sealed",
+            "name": "A will, still sealed",
+            "use": "Settle who gets what",
+            "asks": "Who inherits?",
+            "image": null
+          },
+          {
+            "id": "item-pentacles-a-sack-of-something-everyone-needs",
+            "name": "A sack of something everyone needs",
+            "use": "Feed, heal, bargain",
+            "asks": "Who was it meant for?",
+            "image": null
+          }
+        ]
+      }
+    }
+  },
+  "cast": [
+    {
+      "id": "cast-villain",
+      "name": "The Villain",
+      "text": "Draw an Arcana card, taken as it falls (upright or reversed), and a Want. They want control of the Thing. Give a one-line introduction explaining why.",
+      "colors": {
+        "bg": "#EBDDFB",
+        "fg": "#6A3FA0"
+      }
+    },
+    {
+      "id": "cast-thing",
+      "name": "The Thing",
+      "text": "Draw from the Thing deck. The Villain wants control of it. Arrives with a Thread.",
+      "colors": {
+        "bg": "#EBDDFB",
+        "fg": "#6A3FA0"
+      }
+    }
+  ],
+  "thread": {
+    "label": "Thread",
+    "colors": {
+      "bg": "#FCE0EE",
+      "fg": "#B0306A"
+    },
+    "questionWords": [
+      "Why?",
+      "How?",
+      "Who?",
+      "Where from?",
+      "What next?"
+    ],
+    "text": "Close it with a bridge and keep it.",
+    "supply": "unlimited"
+  }
+}
