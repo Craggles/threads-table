@@ -241,8 +241,7 @@ kbd { font-family: var(--sans); font-size: 11px; color: var(--muted); border: 1p
   height: 19px;
   padding: 0 6px 0 8px;
   background-color: #fff;
-  background-size: 160% 220%;
-  background-position: center;
+  overflow: hidden;
   border-radius: 4px;
   border-left: 4px solid var(--pc);
   font-family: var(--serif);
@@ -254,7 +253,8 @@ kbd { font-family: var(--sans); font-size: 11px; color: var(--muted); border: 1p
   cursor: pointer;
   box-shadow: 0 2px 5px rgba(0, 0, 0, 0.35);
 }
-.tab-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tab-text { position: relative; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stroke-bg { position: absolute; left: -30%; top: -60%; width: 160%; height: 220%; pointer-events: none; }
 .thread-tab:hover { z-index: 5 !important; filter: brightness(1.04); }
 .thread-tab.blocking { box-shadow: 0 0 0 2px var(--danger), 0 2px 5px rgba(0, 0, 0, 0.35); }
 .thread-tab.fresh { animation: glow 2s ease-in-out infinite; }
@@ -281,12 +281,13 @@ kbd { font-family: var(--sans); font-size: 11px; color: var(--muted); border: 1p
 }
 .thread-tab:hover .tip { display: block; }
 .prompt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
-.prompt { background-color: #fff; background-size: 170% 260%; background-position: center; border: 2px solid transparent; font-family: var(--serif); font-size: 13px; padding: 6px 8px; white-space: normal; text-align: center; }
+.prompt { position: relative; overflow: hidden; background-color: #fff; border: 2px solid transparent; font-family: var(--serif); font-size: 13px; padding: 6px 8px; white-space: normal; text-align: center; }
 .prompt:hover:not(:disabled) { background-color: #fff; border-color: var(--gold-soft); }
 .prompt.on { border-color: var(--gold); }
+.prompt span { position: relative; }
 
 .ghost { position: absolute; z-index: 100001; pointer-events: none; opacity: 0.9; transform: rotate(-2deg); filter: drop-shadow(0 16px 30px rgba(0, 0, 0, 0.6)); }
-.thread-ghost { width: 120px; height: 19px; border-radius: 4px; background-color: #fff; background-size: 160% 220%; background-position: center; font-family: var(--serif); font-size: 10px; display: flex; align-items: center; justify-content: center; }
+.thread-ghost { overflow: hidden; width: 120px; height: 19px; border-radius: 4px; background-color: #fff; font-family: var(--serif); font-size: 10px; display: flex; align-items: center; justify-content: center; }
 
 .pick-banner, .drop-hint {
   position: absolute;
@@ -482,7 +483,7 @@ kbd { font-family: var(--sans); font-size: 11px; color: var(--muted); border: 1p
 .card.face.back { background: var(--accent); }
 .design { position: absolute; left: 0; top: 0; width: 180px; height: 252px; transform: scale(1.33333); transform-origin: 0 0; padding: 9px; display: flex; flex-direction: column; overflow: hidden; }
 .design p { margin: 0; text-box: trim-both cap alphabetic; overflow-wrap: break-word; }
-.band { position: absolute; pointer-events: none; mask-size: 100% 100%; mask-repeat: no-repeat; -webkit-mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; }
+.band { position: absolute; pointer-events: none; overflow: visible; }
 .front-content { flex: 1 0 0; min-height: 0; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 9px; }
 .front-content.fields { gap: 24px; }
 .front-title { position: relative; display: flex; flex-direction: column; gap: 8px; width: 100%; text-align: center; }
@@ -506,7 +507,7 @@ kbd { font-family: var(--sans); font-size: 11px; color: var(--muted); border: 1p
 .back-rule { position: relative; width: 32px; height: 0.5px; background: var(--dark); }
 .back-footer { position: absolute; left: 18px; right: 18px; bottom: 18px; font-family: var(--serif); font-size: 10px; line-height: 14px; letter-spacing: 0.04em; text-align: center; color: var(--dark); }
 .thread-card { background: #fff; }
-.thread-stroke { position: absolute; width: 237.53px; height: 37.83px; background-size: 100% 100%; pointer-events: none; }
+.thread-stroke { position: absolute; width: 237.53px; height: 37.83px; pointer-events: none; }
 .thread-layout { position: relative; flex: 1 0 0; display: flex; flex-direction: column; align-items: center; gap: 16px; }
 .thread-prompt { position: relative; width: 100%; font-family: var(--serif); font-size: 10px; line-height: 16px; letter-spacing: 0.06em; text-align: center; color: var(--ink); white-space: nowrap; }
 .thread-middle { position: relative; flex: 1 0 0; min-height: 0; display: flex; align-items: center; justify-content: space-between; width: 100%; }

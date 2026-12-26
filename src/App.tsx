@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { BrushDefs } from './components/Brush'
 import { CardFace, ThreadCard } from './components/CardFace'
 import { Centered, Room } from './components/Room'
 import { loadLibrary, type CardLibrary } from './game/cards'
@@ -35,6 +36,7 @@ export function App() {
   const m = hash.match(/^#\/r\/([a-z0-9]+)/i)
   return (
     <>
+      <BrushDefs />
       {m ? <Room key={m[1]} roomId={m[1].toLowerCase()} lib={lib} /> : hash.startsWith('#/cards') ? <Gallery lib={lib} deck={hash.split('/')[2]} /> : <Home lib={lib} />}
     </>
   )

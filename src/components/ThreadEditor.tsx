@@ -3,7 +3,7 @@ import { activePlayer, isCharacter } from '../game/reducer'
 import type { Edge } from '../game/state'
 import { useGame } from './GameContext'
 import { usePlace } from './Menus'
-import { THREAD_STROKE } from './CardFace'
+import { Brush } from './Brush'
 
 export function ThreadEditor() {
   const { ui, setUi } = useGame()
@@ -113,8 +113,9 @@ export function PromptPicker({ value, onPick }: { value: string | null; onPick: 
   return (
     <div className="prompt-grid">
       {lib.thread.prompts.map((p) => (
-        <button key={p} className={`prompt${value === p ? ' on' : ''}`} style={{ color: lib.thread.dark, backgroundImage: THREAD_STROKE }} onClick={() => onPick(p)}>
-          {p}
+        <button key={p} className={`prompt${value === p ? ' on' : ''}`} style={{ color: lib.thread.dark }} onClick={() => onPick(p)}>
+          <Brush kind="thread" className="stroke-bg" />
+          <span>{p}</span>
         </button>
       ))}
     </div>

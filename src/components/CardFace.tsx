@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react'
+import { Brush } from './Brush'
 import { imageUrl, onMid, type CardDef, type CardLibrary, type DeckDef, type ThreadDef } from '../game/cards'
 
 // Cards are designed at BASE size and scaled, so the table, the hover view and the big view all match.
@@ -6,12 +7,8 @@ import { imageUrl, onMid, type CardDef, type CardLibrary, type DeckDef, type Thr
 export const BASE_W = 240
 export const BASE_H = 336 // 5:7
 
-const asset = (p: string) => `url(${import.meta.env.BASE_URL}${p})`
-/** The brush-stroke shape from the Figma designs, used as a mask so each deck can colour it. */
-const BRUSH = asset('brush/band.svg')
 /** Height of the whole brush image relative to its solid band (the rough edges stick out). */
 const BRUSH_EDGE = 1.1304
-export const THREAD_STROKE = asset('brush/thread.svg')
 
 interface Props {
   lib: CardLibrary
@@ -40,7 +37,9 @@ export function CardFace({ lib, cardId, deck, faceUp, reversed, width, style }: 
 /** A brush band, rotated like the designs. `h` is the solid band height in design px. */
 function Band({ h, w = 237.53, color, x = -1.96, y = -0.47, angle = -10 }: { h: number; w?: number; color: string; x?: number; y?: number; angle?: number }) {
   return (
-    <div
+    <Brush
+      kind="band"
+      color={color}
       className="band"
       style={{
         width: w,
@@ -48,9 +47,6 @@ function Band({ h, w = 237.53, color, x = -1.96, y = -0.47, angle = -10 }: { h: 
         left: `calc(50% + ${x}px)`,
         top: `calc(50% + ${y}px)`,
         transform: `translate(-50%, -50%) rotate(${angle}deg)`,
-        background: color,
-        maskImage: BRUSH,
-        WebkitMaskImage: BRUSH,
       }}
     />
   )
@@ -178,13 +174,13 @@ function ArchetypeFront({ def, d }: { def: CardDef; d: DeckDef }) {
 
 function Stroke({ x, y, angle, flip }: { x: number; y: number; angle: number; flip?: boolean }) {
   return (
-    <div
+    <Brush
+      kind="thread"
       className="thread-stroke"
       style={{
         left: `calc(50% + ${x}px)`,
         top: `calc(50% + ${y}px)`,
         transform: `translate(-50%, -50%) rotate(${angle}deg)${flip ? ' scaleY(-1)' : ''}`,
-        backgroundImage: THREAD_STROKE,
       }}
     />
   )

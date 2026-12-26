@@ -69,8 +69,8 @@
           "image": null
         },
         {
-          "id": "arcana-text-strength",
-          "name": "Text Strength",
+          "id": "arcana-strength",
+          "name": "Strength",
           "upright": "The gentle one.\nStands their ground\nwithout raising their voice.",
           "reversed": "The bully or the one\nwho's lost their nerve.",
           "image": null
@@ -90,8 +90,8 @@
           "image": null
         },
         {
-          "id": "arcana-text-justice",
-          "name": "Text Justice",
+          "id": "arcana-justice",
+          "name": "Justice",
           "upright": "The judge. Needs things\nto be fair, and will make them fair.",
           "reversed": "The hypocrite. Judges everyone but themselves.",
           "image": null
@@ -104,15 +104,15 @@
           "image": null
         },
         {
-          "id": "arcana-text-death",
-          "name": "Text Death",
+          "id": "arcana-death",
+          "name": "Death",
           "upright": "The one whose old life ended. Something new\nis starting.",
           "reversed": "The one who won't let\nthe past die.",
           "image": null
         },
         {
-          "id": "arcana-text-temperance",
-          "name": "Text Temperance",
+          "id": "arcana-temperance",
+          "name": "Temperance",
           "upright": "The peacemaker. Finds the middle ground; holds the group together.",
           "reversed": "The extremist. All or nothing, no middle ground.",
           "image": null
@@ -153,8 +153,8 @@
           "image": null
         },
         {
-          "id": "arcana-text-judgement",
-          "name": "Text Judgement",
+          "id": "arcana-judgement",
+          "name": "Judgement",
           "upright": "The called one. Summoned to something bigger or to answer for their past.",
           "reversed": "The one avoiding the call or running from their past.",
           "image": null

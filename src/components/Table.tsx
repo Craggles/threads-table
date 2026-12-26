@@ -22,7 +22,8 @@ import {
 } from '../game/layout'
 import { activePlayer, blockingThreads, cascadeOf, characterOf, childrenOf, isCharacter, pileLabel, sceneAt, type Dest } from '../game/reducer'
 import type { CardState, GameState, Thread } from '../game/state'
-import { CardFace, THREAD_STROKE, ThreadCard } from './CardFace'
+import { Brush } from './Brush'
+import { CardFace, ThreadCard } from './CardFace'
 import { useGame } from './GameContext'
 
 const STRIP = 28
@@ -349,8 +350,9 @@ export function Table() {
           </div>
         )}
         {drag?.kind === 'thread' && drag.moved && (
-          <div className="ghost thread-ghost" style={{ left: drag.x - 60, top: drag.y - 9, color: lib.thread.dark, backgroundImage: THREAD_STROKE }}>
-            Thread
+          <div className="ghost thread-ghost" style={{ left: drag.x - 60, top: drag.y - 9, color: lib.thread.dark }}>
+            <Brush kind="thread" className="stroke-bg" />
+            <span className="tab-text">Thread</span>
           </div>
         )}
       </div>
@@ -649,13 +651,14 @@ function ThreadTab({ t, style, blocking, className = '' }: { t: Thread; style: R
   return (
     <div
       className={`thread-tab ${className}${blocking ? ' blocking' : ''}${t.openedTurn === s.turn && s.phase === 'play' ? ' fresh' : ''}`}
-      style={{ ...style, color: lib.thread.dark, ['--pc' as string]: opener?.color ?? lib.thread.mid, backgroundImage: compact ? undefined : THREAD_STROKE }}
+      style={{ ...style, color: lib.thread.dark, ['--pc' as string]: opener?.color ?? lib.thread.mid }}
       onPointerDown={(e) => e.stopPropagation()}
       onClick={(e) => {
         e.stopPropagation()
         setUi({ threadEdit: { mode: 'edit', id: t.id, x: e.clientX, y: e.clientY } })
       }}
     >
+      {!compact && <Brush kind="thread" className="stroke-bg" />}
       <span className="tab-text">{compact ? '?' : t.word ?? (t.text || 'Open question')}</span>
       <span className="tip">
         <b>{t.word ?? 'Open question'}</b>
