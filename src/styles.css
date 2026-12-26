@@ -295,12 +295,12 @@ kbd { font-family: var(--sans); font-size: 11px; color: var(--muted); border: 1p
 
 /* ---------- cards ---------- */
 .card-box { position: relative; overflow: hidden; border-radius: calc(14px * var(--s, 0.5)); }
-.card-scale { position: absolute; left: 0; top: 0; width: 240px; height: 412px; transform-origin: top left; }
+.card-scale { position: absolute; left: 0; top: 0; width: 240px; height: 336px; transform-origin: top left; }
 .card-turn { width: 100%; height: 100%; transition: transform 0.25s; }
 .card-turn.is-reversed { transform: rotate(180deg); }
 .card {
   width: 240px;
-  height: 412px;
+  height: 336px;
   border-radius: 14px;
   border: 3px solid;
   padding: 16px 16px 14px;
@@ -313,15 +313,8 @@ kbd { font-family: var(--sans); font-size: 11px; color: var(--muted); border: 1p
 .card-name { font-family: var(--serif); font-weight: 700; font-size: 35px; line-height: 1.02; margin: 8px 0 10px; }
 .card-text { font-size: 21px; line-height: 1.3; }
 .card-text p { margin: 0 0 10px; }
-.card-art { width: 100%; height: 150px; object-fit: cover; border-radius: 8px; margin-bottom: 10px; flex-shrink: 0; }
+.card-art { width: 100%; height: 110px; object-fit: cover; border-radius: 8px; margin-bottom: 10px; flex-shrink: 0; }
 .card-note { margin-top: auto; font-size: 15px; font-style: italic; border-top: 1.5px solid currentColor; padding-top: 8px; opacity: 0.9; }
-.card-arcana { padding: 14px; justify-content: space-between; }
-.arc-half { flex: 0 0 34%; display: flex; flex-direction: column; gap: 5px; }
-.arc-text { font-size: 19px; line-height: 1.25; }
-.arc-reversed { transform: rotate(180deg); }
-.arc-middle { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; border-top: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; margin: 6px 0; min-height: 0; padding: 6px 0; }
-.arc-name { text-align: center; margin: 0; font-size: 36px; }
-.arc-art { height: 90px; width: auto; max-width: 100%; margin: 0 0 4px; }
 .card-back { padding: 14px; }
 .card-back-inner { flex: 1; border: 2.5px solid; border-radius: 9px; display: flex; flex-direction: column; align-items: center; justify-content: space-around; text-align: center; background-image: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.1), transparent 65%); }
 .back-label { font-family: var(--serif); font-size: 34px; font-weight: 700; line-height: 1.05; padding: 0 10px; letter-spacing: 0.04em; }
@@ -462,7 +455,7 @@ kbd { font-family: var(--sans); font-size: 11px; color: var(--muted); border: 1p
 .stage-card { display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .stage-card .card-box { box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55); }
 .stage-card-label { font-family: var(--serif); font-size: 18px; font-weight: 600; color: var(--gold); letter-spacing: 0.06em; text-transform: uppercase; }
-.stage-card-empty { width: 210px; height: 360px; border: 2px dashed rgba(217, 183, 122, 0.3); border-radius: 12px; }
+.stage-card-empty { width: 210px; height: 294px; border: 2px dashed rgba(217, 183, 122, 0.3); border-radius: 12px; }
 .stage-slot { display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .stage-prompt { font-size: 18px; background: rgba(217, 183, 122, 0.1); border: 1px solid var(--gold-soft); border-radius: 12px; padding: 12px 16px; line-height: 1.45; }
 .stage-players { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
@@ -471,3 +464,31 @@ kbd { font-family: var(--sans); font-size: 11px; color: var(--muted); border: 1p
 .big-btn { padding: 11px 20px; font-size: 16px; }
 .on-choice { border-color: var(--gold) !important; color: var(--gold); }
 .thing-thread { display: flex; flex-direction: column; gap: 8px; }
+
+/* ---------- archetype (character) cards, from the Figma design at 180 × 252 ---------- */
+.card.arch { padding: 0; border: none; border-radius: 10.67px; background: #fff; color: var(--ink); }
+.arch-trim { position: absolute; left: 0; top: 0; width: 180px; height: 252px; transform: scale(1.33333); transform-origin: 0 0; padding: 9px; display: flex; flex-direction: column; gap: 9px; overflow: hidden; }
+.arch-half { flex: 1 0 0; min-height: 0; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 9px; }
+.arch-flip { flex: 1 0 0; min-height: 0; display: flex; transform: rotate(180deg); }
+.arch-band { position: absolute; left: calc(50% - 1.96px); top: calc(50% - 0.52px); width: 237.5px; height: 90px; background: var(--accent); transform: translate(-50%, -50%) rotate(-10deg); filter: url(#brush); }
+.arch-band.flipped { left: calc(50% + 1.96px); top: calc(50% + 0.02px); transform: translate(-50%, -50%) rotate(170deg); }
+.arch-title { position: relative; display: flex; flex-direction: column; gap: 4px; width: 100%; text-align: center; overflow-wrap: break-word; }
+.arch-title p, .arch-text, .arch-back-label { margin: 0; text-box: trim-both cap alphabetic; }
+.arch-prefix { font-family: 'Crimson Pro', Georgia, serif; font-weight: 700; font-size: 8px; line-height: normal; letter-spacing: 0.12em; text-transform: uppercase; }
+.arch-name { font-family: 'Faculty Glyphic', Georgia, serif; font-weight: 400; font-size: 18px; line-height: normal; letter-spacing: 0.06em; }
+.arch-text { position: relative; width: 100%; font-family: 'Faculty Glyphic', Georgia, serif; font-size: 10px; line-height: 14px; letter-spacing: 0.04em; text-align: center; overflow-wrap: break-word; }
+.card.arch-back { background: var(--accent); }
+.arch-back .arch-trim { align-items: center; justify-content: center; gap: 10px; }
+.arch-back-band { position: absolute; left: calc(50% + 6.96px); top: calc(50% + 0.87px); width: 230px; height: 80px; background: #fff; transform: translate(-50%, -50%) rotate(-10deg); filter: url(#brush); }
+.arch-back-labels { position: relative; display: flex; flex-direction: column; align-items: center; gap: 9px; padding: 9px; width: 100%; }
+.arch-back-label { font-family: 'Crimson Pro', Georgia, serif; font-weight: 700; font-size: 10px; line-height: normal; letter-spacing: 0.12em; text-transform: uppercase; text-align: center; color: var(--ink); }
+.arch-back-label.flipped { transform: rotate(180deg); }
+.arch-back-rule { width: 32px; height: 0.5px; background: var(--ink); }
+
+/* ---------- card gallery (#/cards) ---------- */
+.gallery { height: 100%; overflow-y: auto; background: #1e1e1e; padding: 24px 40px 40px; }
+.gallery-nav { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 24px; }
+.gallery-nav a { color: var(--muted); text-decoration: none; padding: 4px 10px; border: 1px solid var(--line); border-radius: 99px; font-size: 13px; }
+.gallery-nav a.on { color: var(--gold); border-color: var(--gold); }
+.gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(400px, 1fr)); gap: 40px; }
+.gallery-pair { display: flex; gap: 20px; }

@@ -1,9 +1,9 @@
 import type { CSSProperties } from 'react'
 import { imageUrl, type CardDef, type CardLibrary } from '../game/cards'
 
-// Cards are designed at BASE size and scaled, so the table, the inspector and the big view all match.
+// Cards are designed at BASE size and scaled, so the table, the hover view and the big view all match.
 export const BASE_W = 240
-export const BASE_H = 412
+export const BASE_H = 336 // 5:7
 
 interface Props {
   lib: CardLibrary
@@ -32,6 +32,7 @@ export function CardFace({ lib, cardId, deck, faceUp, reversed, width, style }: 
 export function Back({ lib, deck }: { lib: CardLibrary; deck: string }) {
   const d = lib.decks[deck]
   const img = imageUrl(d?.backImage)
+  if (!img && d?.kind === 'arcana') return <ArchetypeBack label={d.backLabel ?? d.label} accent={d.bg} ink={d.fg} />
   return (
     <div className="card card-back" style={{ background: d?.fg ?? '#444', color: d?.bg ?? '#eee' }}>
       {img ? (
@@ -39,7 +40,7 @@ export function Back({ lib, deck }: { lib: CardLibrary; deck: string }) {
       ) : (
         <div className="card-back-inner" style={{ borderColor: d?.bg }}>
           <div className="back-star">✦</div>
-          <div className="back-label">{d?.label ?? deck}</div>
+          <div className="back-label">{d?.backLabel ?? d?.label ?? deck}</div>
           <div className="back-star">✦</div>
         </div>
       )}
@@ -50,25 +51,8 @@ export function Back({ lib, deck }: { lib: CardLibrary; deck: string }) {
 function Front({ def, lib }: { def: CardDef; lib: CardLibrary }) {
   const d = lib.decks[def.deck]
   const img = imageUrl(def.image)
+  if (d.kind === 'arcana') return <ArchetypeFront def={def} accent={d.bg} ink={d.fg} />
   const colors = { background: d.bg, color: d.fg, borderColor: d.fg }
-  if (d.kind === 'arcana') {
-    return (
-      <div className="card card-arcana" style={colors}>
-        <div className="arc-half">
-          <div className="deck-label">{d.label} · upright</div>
-          <div className="arc-text">{def.upright}</div>
-        </div>
-        <div className="arc-middle">
-          {img && <img className="card-art arc-art" src={img} alt="" />}
-          <div className="card-name arc-name">{def.name}</div>
-        </div>
-        <div className="arc-half arc-reversed">
-          <div className="deck-label">{d.label} · reversed</div>
-          <div className="arc-text">{def.reversed}</div>
-        </div>
-      </div>
-    )
-  }
   const sub = def.suit ?? def.group
   return (
     <div className={`card card-${d.kind}`} style={colors}>
@@ -96,5 +80,73 @@ function Front({ def, lib }: { def: CardDef; lib: CardLibrary }) {
       )}
       {def.note && <div className="card-note">{def.note}</div>}
     </div>
+  )
+}
+
+// ---------- archetype (character) cards ----------
+// Laid out at the design's own size (180 × 252) inside the card, then scaled up to the card.
+
+/** "The Fool" → ["The", "Fool"], "Wheel of Fortune" → ["Wheel of", "Fortune"], "Strength" → ["", "Strength"]. */
+export function splitName(name: string): [string, string] {
+  const m = name.match(/^(The|.+ of)\s+(.+)$/)
+  return m ? [m[1], m[2]] : ['', name]
+}
+
+function invertedPrefix(prefix: string) {
+  if (!prefix) return 'Inverted'
+  return prefix === 'The' ? 'The inverted' : `The inverted ${prefix}`
+}
+
+function ArchetypeHalf({ prefix, name, text, flipped }: { prefix: string; name: string; text?: string; flipped?: boolean }) {
+  return (
+    <div className="arch-half">
+      <div className={`arch-band${flipped ? ' flipped' : ''}`} />
+      <div className="arch-title">
+        {prefix && <p className="arch-prefix">{prefix}</p>}
+        <p className="arch-name">{name}</p>
+      </div>
+      <p className="arch-text">{text}</p>
+    </div>
+  )
+}
+
+function ArchetypeFront({ def, accent, ink }: { def: CardDef; accent: string; ink: string }) {
+  const [prefix, name] = splitName(def.name)
+  return (
+    <div className="card arch" style={{ ['--accent' as string]: accent, ['--ink' as string]: ink }}>
+      <div className="arch-trim">
+        <ArchetypeHalf prefix={prefix} name={name} text={def.upright} />
+        <div className="arch-flip">
+          <ArchetypeHalf prefix={invertedPrefix(prefix)} name={name} text={def.reversed} flipped />
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function ArchetypeBack({ label, accent, ink }: { label: string; accent: string; ink: string }) {
+  return (
+    <div className="card arch arch-back" style={{ ['--accent' as string]: accent, ['--ink' as string]: ink }}>
+      <div className="arch-trim">
+        <div className="arch-back-band" />
+        <div className="arch-back-labels">
+          <p className="arch-back-label">{label}</p>
+          <div className="arch-back-rule" />
+          <p className="arch-back-label flipped">{label}</p>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+/** The rough brush-stroke edge on the colour bands. Rendered once, used by every card. */
+export function BrushFilter() {
+  return (
+    <svg width="0" height="0" style={{ position: 'absolute' }} aria-hidden>
+      <filter id="brush" x="-5%" y="-25%" width="110%" height="150%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.35 0.03" numOctaves="3" seed="7" result="noise" />
+        <feDisplacementMap in="SourceGraphic" in2="noise" scale="9" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+    </svg>
   )
 }

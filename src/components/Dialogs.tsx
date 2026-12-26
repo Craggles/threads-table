@@ -235,7 +235,7 @@ function BigCard({ id, onClose }: { id: string; onClose: () => void }) {
   return (
     <div className="modal-scrim" onPointerDown={onClose}>
       <div className="big-card" onPointerDown={onClose}>
-        <CardFace lib={lib} cardId={id} deck={c.deck} faceUp={c.faceUp} reversed={c.reversed} width={Math.min(420, (window.innerHeight - 80) * (240 / 412))} />
+        <CardFace lib={lib} cardId={id} deck={c.deck} faceUp={c.faceUp} reversed={c.reversed} width={Math.min(420, (window.innerHeight - 80) * (240 / 336))} />
       </div>
     </div>
   )

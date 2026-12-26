@@ -620,7 +620,7 @@ function Stack({ card, x, y, z, dragging, dropTarget, blocking, onDown, onMenu, 
 function Enlarged({ id, rect }: { id: string; rect: DOMRect }) {
   const { s, lib } = useGame()
   const c = s.cards[id]
-  const h = HOVER_W * (412 / 240)
+  const h = HOVER_W * (336 / 240)
   const fitsRight = rect.right + 14 + HOVER_W < window.innerWidth
   const left = fitsRight ? rect.right + 14 : Math.max(8, rect.left - 14 - HOVER_W)
   const top = Math.max(8, Math.min(rect.top + rect.height / 2 - h / 2, window.innerHeight - h - 8))

@@ -136,12 +136,12 @@ function Intro() {
         {p?.name}, introduce your character to the table. Make the three cards fit together: who are they, what do they want, and what are they afraid of?
       </p>
       <div className="stage-cards">
-        <Big id={ch} label="Character" />
+        <Big id={ch} label="Archetype" />
         <Big id={want} label="Want" />
         <Big id={fear} label="Fear" />
       </div>
       <Tip>
-        Your character card starts upright. If its reversed meaning suits your character better, turn it round. If an Item would help your story, you can draw one from the
+        Your archetype starts upright. If its reversed meaning suits your character better, turn it round. If an Item would help your story, you can draw one from the
         Items decks on the table.
       </Tip>
       <div className="stage-actions">
@@ -168,7 +168,7 @@ function Villain() {
   return (
     <>
       <h1>The Villain</h1>
-      <p className="stage-lead">The Villain is built like a character: a character card taken as it falls (upright or reversed) and a Want. They want control of the Thing.</p>
+      <p className="stage-lead">The Villain is built like a character: an archetype taken as it falls (upright or reversed) and a Want. They want control of the Thing.</p>
       <div className="stage-cards">
         <div className="stage-slot">
           <Big id={v?.id} label="Villain" />
@@ -388,7 +388,7 @@ export function GuideBar() {
           <b>{comName}</b>, the <b>bottom edge</b>.
         </>
       )
-      tip = <>Drag a Thread from the supply onto a character card (drop on the lower half for the bottom edge), or click a card → Add Thread.</>
+      tip = <>Drag a Thread from the supply onto a character's archetype (drop on the lower half for the bottom edge), or click a card → Add Thread.</>
       actions = (
         <button className="primary" onClick={() => dispatch({ type: 'startPlay' })}>
           Start turn 1: {ap?.name}

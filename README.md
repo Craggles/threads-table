@@ -29,7 +29,7 @@ Refreshing the page or coming back later puts you straight back at the table. If
 
 ## Editing the cards
 
-All card text lives in **`public/cards.json`** (deck names too: the Arcana deck is labelled "Characters" there). Edit it on GitHub (open the file, click the pencil, then **Commit changes**). The site rebuilds in about a minute. Reload the page to see the new text.
+All card text lives in **`public/cards.json`** (deck names too: the `arcana` deck is labelled "Archetypes" there, and its optional `backLabel` sets the word printed on the card back). Edit it on GitHub (open the file, click the pencil, then **Commit changes**). The site rebuilds in about a minute. Reload the page to see the new text.
 
 - Text changes show up immediately, even in a game that's already running.
 - **Added or removed cards** only appear after **☰ → New game** (a running game keeps the cards it started with).

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { BrushFilter, CardFace } from './components/CardFace'
 import { Centered, Room } from './components/Room'
 import { loadLibrary, type CardLibrary } from './game/cards'
 import { createRoom } from './sync'
@@ -32,8 +33,12 @@ export function App() {
   if (!lib) return <Centered>Shuffling…</Centered>
 
   const m = hash.match(/^#\/r\/([a-z0-9]+)/i)
-  if (m) return <Room key={m[1]} roomId={m[1].toLowerCase()} lib={lib} />
-  return <Home lib={lib} />
+  return (
+    <>
+      <BrushFilter />
+      {m ? <Room key={m[1]} roomId={m[1].toLowerCase()} lib={lib} /> : hash.startsWith('#/cards') ? <Gallery lib={lib} deck={hash.split('/')[2]} /> : <Home lib={lib} />}
+    </>
+  )
 }
 
 function Home({ lib }: { lib: CardLibrary }) {
@@ -71,5 +76,29 @@ function Home({ lib }: { lib: CardLibrary }) {
       </div>
       <p className="muted small">Cards v{lib.version}</p>
     </Centered>
+  )
+}
+
+/** Every card in a deck at the print design size, front and back: #/cards or #/cards/<deck key>. */
+function Gallery({ lib, deck }: { lib: CardLibrary; deck?: string }) {
+  const key = deck && lib.decks[deck] ? deck : lib.deckOrder[0]
+  return (
+    <div className="gallery">
+      <div className="gallery-nav">
+        {lib.deckOrder.map((k) => (
+          <a key={k} href={`#/cards/${k}`} className={k === key ? 'on' : ''}>
+            {lib.decks[k].label}
+          </a>
+        ))}
+      </div>
+      <div className="gallery-grid">
+        {lib.cardsByDeck[key].map((id) => (
+          <div key={id} className="gallery-pair">
+            <CardFace lib={lib} cardId={id} deck={key} faceUp width={180} />
+            <CardFace lib={lib} cardId={id} deck={key} faceUp={false} width={180} />
+          </div>
+        ))}
+      </div>
+    </div>
   )
 }

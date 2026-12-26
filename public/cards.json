@@ -3,10 +3,11 @@
   "notes": "All card text for the story game. Every card has an optional 'image' field (null for now) for artwork supplied later.",
   "decks": {
     "arcana": {
-      "label": "Characters",
+      "label": "Archetypes",
+      "backLabel": "Archetype",
       "colors": {
-        "bg": "#DCEBFF",
-        "fg": "#2457A6"
+        "bg": "#63D0D9",
+        "fg": "#1E3E43"
       },
       "reversible": true,
       "cards": [

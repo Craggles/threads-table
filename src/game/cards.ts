@@ -24,6 +24,8 @@ export interface DeckDef {
   fg: string
   reversible: boolean
   backImage?: string | null
+  /** Text printed on the card back, if different from the deck name. */
+  backLabel?: string
   kind: 'arcana' | 'item' | 'thing' | 'scene' | 'plain'
 }
 
@@ -60,6 +62,7 @@ export function buildLibrary(json: any): CardLibrary {
       fg: d.colors?.fg ?? '#333',
       reversible: !!d.reversible,
       backImage: d.backImage ?? null,
+      backLabel: d.backLabel,
       kind,
     }
     deckOrder.push(key)

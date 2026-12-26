@@ -3,9 +3,9 @@
 import type { CardLibrary } from './cards'
 
 export const CW = 120
-export const CH = 206 // 7:12 tarot proportions
+export const CH = 168 // 5:7 card proportions
 export const TABLE_W = 1600
-export const TABLE_H = 1000
+export const TABLE_H = 890
 export const MINI = 0.55 // scale of the small decks on the table
 
 export interface Rect { x: number; y: number; w: number; h: number }
@@ -17,15 +17,15 @@ export const STORY = {
   x0: 30,
   step: 140,
   sceneY: 60,
-  cascadeY: 296, // first loose card under a Scene
-  cascadeStep: 46,
+  cascadeY: 258, // first loose card under a Scene
+  cascadeStep: 44,
 }
 export const colX = (col: number) => STORY.x0 + col * STORY.step
 
 export const REGIONS = {
-  story: { x: 10, y: 0, w: 1300, h: 610 },
-  cast: { x: 1320, y: 0, w: 270, h: 310 },
-  decks: { x: 1320, y: 320, w: 270, h: 670 },
+  story: { x: 10, y: 0, w: 1300, h: 530 },
+  cast: { x: 1320, y: 0, w: 270, h: 270 },
+  decks: { x: 1320, y: 280, w: 270, h: 600 },
 }
 
 export const SLOTS: Record<string, { x: number; y: number; label: string }> = {
@@ -38,7 +38,7 @@ export const SCENE_PILE_POS = { x: 1030, y: STORY.sceneY }
 
 // ---------- players ----------
 
-export const PLAYER_ZONE = { w: 200, h: 366, step: 210, y: 628, cardX: 40, cardY: 72 }
+export const PLAYER_ZONE = { w: 200, h: 332, step: 210, y: 548, cardX: 40, cardY: 72 }
 
 export function playerZoneRect(seat: number): Rect {
   return { x: 10 + seat * PLAYER_ZONE.step, y: PLAYER_ZONE.y, w: PLAYER_ZONE.w, h: PLAYER_ZONE.h }
@@ -58,17 +58,17 @@ export function drawerDecks(lib: CardLibrary): string[] {
 }
 
 const MINI_POS = [
-  { x: 1335, y: 360 },
-  { x: 1420, y: 360 },
-  { x: 1505, y: 360 },
-  { x: 1335, y: 520 },
-  { x: 1420, y: 520 },
-  { x: 1505, y: 520 },
-  { x: 1335, y: 680 },
-  { x: 1420, y: 680 },
+  { x: 1335, y: 320 },
+  { x: 1420, y: 320 },
+  { x: 1505, y: 320 },
+  { x: 1335, y: 455 },
+  { x: 1420, y: 455 },
+  { x: 1505, y: 455 },
+  { x: 1335, y: 590 },
+  { x: 1420, y: 590 },
 ]
 
-export const DRAWER = { x: 10, y: 0, w: 1300, h: 610, pileY: 90, step: 155, x0: 40 }
+export const DRAWER = { x: 10, y: 0, w: 1300, h: 530, pileY: 90, step: 155, x0: 40 }
 
 export interface PilePlace {
   x: number
@@ -91,7 +91,7 @@ export function threadSupplyPlace(lib: CardLibrary): PilePlace {
   return { ...MINI_POS[Math.min(n, MINI_POS.length - 1)], scale: MINI }
 }
 
-export const MORE_DECKS_BTN = { x: 1335, y: 860, w: 236, h: 54 }
+export const MORE_DECKS_BTN = { x: 1335, y: 800, w: 236, h: 54 }
 
 export function isSlot(zone: string) {
   return zone in SLOTS
