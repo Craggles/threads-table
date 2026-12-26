@@ -1,13 +1,14 @@
 {
   "version": "0.4",
-  "notes": "All card text for the story game. Every card has an optional 'image' field (null for now) for artwork supplied later.",
+  "notes": "All card text for the story game. Every card has an optional 'image' field (null for now) for artwork supplied later. Colours: each deck has light (card background), mid (accent) and dark (text).",
   "decks": {
     "arcana": {
       "label": "Archetypes",
       "backLabel": "Archetype",
       "colors": {
-        "bg": "#63D0D9",
-        "fg": "#1E3E43"
+        "light": "#E2D3DE",
+        "mid": "#C293B7",
+        "dark": "#351E31"
       },
       "reversible": true,
       "cards": [
@@ -170,8 +171,9 @@
     "wants": {
       "label": "Wants",
       "colors": {
-        "bg": "#DDF5DD",
-        "fg": "#2E7D32"
+        "light": "#CADDD8",
+        "mid": "#2BCAB1",
+        "dark": "#203F39"
       },
       "cards": [
         {
@@ -257,8 +259,9 @@
     "fears": {
       "label": "Fears",
       "colors": {
-        "bg": "#E3E6EE",
-        "fg": "#3D4A63"
+        "light": "#EBD9DA",
+        "mid": "#751E2D",
+        "dark": "#3A0C14"
       },
       "cards": [
         {
@@ -344,8 +347,9 @@
     "things": {
       "label": "The Thing",
       "colors": {
-        "bg": "#EEF2D0",
-        "fg": "#5D6B12"
+        "light": "#F1ECE1",
+        "mid": "#22272C",
+        "dark": "#101418"
       },
       "cards": [
         {
@@ -480,8 +484,9 @@
     "scenes_opening": {
       "label": "Scenes · Opening",
       "colors": {
-        "bg": "#FFE1CC",
-        "fg": "#B5541B"
+        "light": "#E0D7C8",
+        "mid": "#EBC07B",
+        "dark": "#443621"
       },
       "cards": [
         {
@@ -525,8 +530,9 @@
     "scenes_middle": {
       "label": "Scenes · Middle",
       "colors": {
-        "bg": "#FFE1CC",
-        "fg": "#B5541B"
+        "light": "#E3D5CA",
+        "mid": "#EDAA6E",
+        "dark": "#473423"
       },
       "cards": [
         {
@@ -670,8 +676,9 @@
     "scenes_finale": {
       "label": "Scenes · Finale",
       "colors": {
-        "bg": "#FFCFC0",
-        "fg": "#A3361F"
+        "light": "#E5D4CC",
+        "mid": "#EC956B",
+        "dark": "#4A3227"
       },
       "cards": [
         {
@@ -715,8 +722,9 @@
     "out_of_the_blue": {
       "label": "Out of the Blue",
       "colors": {
-        "bg": "#D6F2EF",
-        "fg": "#0F766E"
+        "light": "#C8DDDC",
+        "mid": "#63D0D9",
+        "dark": "#1E3E43"
       },
       "cards": [
         {
@@ -910,8 +918,9 @@
   "items": {
     "label": "Items",
     "colors": {
-      "bg": "#FFF3C4",
-      "fg": "#8A6D00"
+      "light": "#E6D3D3",
+      "mid": "#F09DA3",
+      "dark": "#4B3032"
     },
     "suits": {
       "cups": {
@@ -1226,8 +1235,9 @@
       "name": "The Villain",
       "text": "Draw an Arcana card, taken as it falls (upright or reversed), and a Want. They want control of the Thing. Give a one-line introduction explaining why.",
       "colors": {
-        "bg": "#EBDDFB",
-        "fg": "#6A3FA0"
+        "light": "#E2D3DE",
+        "mid": "#C293B7",
+        "dark": "#351E31"
       }
     },
     {
@@ -1235,8 +1245,9 @@
       "name": "The Thing",
       "text": "Draw from the Thing deck. The Villain wants control of it. Arrives with a Thread.",
       "colors": {
-        "bg": "#EBDDFB",
-        "fg": "#6A3FA0"
+        "light": "#F1ECE1",
+        "mid": "#22272C",
+        "dark": "#101418"
       }
     }
   ],

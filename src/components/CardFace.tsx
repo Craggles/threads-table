@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react'
-import { imageUrl, type CardDef, type CardLibrary } from '../game/cards'
+import { imageUrl, onMid, type CardDef, type CardLibrary } from '../game/cards'
 
 // Cards are designed at BASE size and scaled, so the table, the hover view and the big view all match.
 export const BASE_W = 240
@@ -32,13 +32,13 @@ export function CardFace({ lib, cardId, deck, faceUp, reversed, width, style }: 
 export function Back({ lib, deck }: { lib: CardLibrary; deck: string }) {
   const d = lib.decks[deck]
   const img = imageUrl(d?.backImage)
-  if (!img && d?.kind === 'arcana') return <ArchetypeBack label={d.backLabel ?? d.label} accent={d.bg} ink={d.fg} />
+  if (!img && d?.kind === 'arcana') return <ArchetypeBack label={d.backLabel ?? d.label} accent={d.mid} ink={d.dark} />
   return (
-    <div className="card card-back" style={{ background: d?.fg ?? '#444', color: d?.bg ?? '#eee' }}>
+    <div className="card card-back" style={{ background: d?.mid ?? '#444', color: d ? onMid(d) : '#eee' }}>
       {img ? (
         <img className="card-back-img" src={img} alt="" />
       ) : (
-        <div className="card-back-inner" style={{ borderColor: d?.bg }}>
+        <div className="card-back-inner" style={{ borderColor: d?.light }}>
           <div className="back-star">✦</div>
           <div className="back-label">{d?.backLabel ?? d?.label ?? deck}</div>
           <div className="back-star">✦</div>
@@ -51,8 +51,8 @@ export function Back({ lib, deck }: { lib: CardLibrary; deck: string }) {
 function Front({ def, lib }: { def: CardDef; lib: CardLibrary }) {
   const d = lib.decks[def.deck]
   const img = imageUrl(def.image)
-  if (d.kind === 'arcana') return <ArchetypeFront def={def} accent={d.bg} ink={d.fg} />
-  const colors = { background: d.bg, color: d.fg, borderColor: d.fg }
+  if (d.kind === 'arcana') return <ArchetypeFront def={def} accent={d.mid} ink={d.dark} />
+  const colors = { background: d.light, color: d.dark, borderColor: d.mid }
   const sub = def.suit ?? def.group
   return (
     <div className={`card card-${d.kind}`} style={colors}>

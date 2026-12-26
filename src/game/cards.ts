@@ -20,8 +20,12 @@ export interface CardDef {
 export interface DeckDef {
   key: DeckKey
   label: string
-  bg: string
-  fg: string
+  /** Card background. */
+  light: string
+  /** Accent: bands, borders, card backs. */
+  mid: string
+  /** Text. */
+  dark: string
   reversible: boolean
   backImage?: string | null
   /** Text printed on the card back, if different from the deck name. */
@@ -33,8 +37,9 @@ export interface CastDef {
   id: string
   name: string
   text: string
-  bg: string
-  fg: string
+  light: string
+  mid: string
+  dark: string
 }
 
 export interface CardLibrary {
@@ -48,6 +53,15 @@ export interface CardLibrary {
 }
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
+/** Light / mid / dark from cards.json, accepting the older bg / fg pair too. */
+function palette(c: any): { light: string; mid: string; dark: string } {
+  return {
+    light: c?.light ?? c?.bg ?? '#eeeeee',
+    mid: c?.mid ?? c?.fg ?? '#888888',
+    dark: c?.dark ?? c?.fg ?? '#333333',
+  }
+}
+
 export function buildLibrary(json: any): CardLibrary {
   const decks: Record<string, DeckDef> = {}
   const deckOrder: string[] = []
@@ -58,8 +72,7 @@ export function buildLibrary(json: any): CardLibrary {
     decks[key] = {
       key,
       label: label ?? d.label ?? key,
-      bg: d.colors?.bg ?? '#eee',
-      fg: d.colors?.fg ?? '#333',
+      ...palette(d.colors),
       reversible: !!d.reversible,
       backImage: d.backImage ?? null,
       backLabel: d.backLabel,
@@ -98,8 +111,7 @@ export function buildLibrary(json: any): CardLibrary {
     id: c.id,
     name: c.name,
     text: c.text ?? '',
-    bg: c.colors?.bg ?? '#eee',
-    fg: c.colors?.fg ?? '#333',
+    ...palette(c.colors),
   }))
 
   return {
@@ -122,6 +134,14 @@ export async function loadLibrary(): Promise<CardLibrary> {
   const res = await fetch(`./cards.json?v=${Date.now()}`)
   if (!res.ok) throw new Error(`Could not load cards.json (${res.status})`)
   return buildLibrary(await res.json())
+}
+
+/** Light or dark text, whichever reads better on the deck's mid colour (card backs, face-down strips). */
+export function onMid(d: { light: string; mid: string; dark: string }): string {
+  const hex = d.mid.replace('#', '')
+  const [r, g, b] = [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
+  const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b
+  return lum < 0.2 ? d.light : d.dark
 }
 
 /** Resolve an image path from cards.json: absolute URLs as-is, anything else relative to the site. */

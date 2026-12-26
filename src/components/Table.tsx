@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent as RPointerEvent } from 'react'
-import type { CardLibrary } from '../game/cards'
+import { onMid, type CardLibrary } from '../game/cards'
 import {
   CH,
   CW,
@@ -441,7 +441,7 @@ function Cast({ lib, targetZone }: { lib: CardLibrary; targetZone: string | null
             <div className="col-label" style={{ left: sl.x - 8, top: 6, width: CW + 16 }}>
               {sl.label}
             </div>
-            <div className={`slot${targetZone === k ? ' drop-zone' : ''}`} style={{ left: sl.x, top: sl.y, width: CW, height: CH, borderColor: cast?.fg }}>
+            <div className={`slot${targetZone === k ? ' drop-zone' : ''}`} style={{ left: sl.x, top: sl.y, width: CW, height: CH, borderColor: cast?.mid }}>
               {cast && <div className="slot-text">{cast.text}</div>}
             </div>
           </div>
@@ -521,7 +521,7 @@ function Pile({
       {top ? (
         <>
           {Array.from({ length: layers }, (_, i) => (
-            <div key={i} className="pile-layer" style={{ width: w, height: h, top: (layers - i) * 2, left: (layers - i) * 2, background: lib.decks[s.cards[top].deck]?.fg }} />
+            <div key={i} className="pile-layer" style={{ width: w, height: h, top: (layers - i) * 2, left: (layers - i) * 2, background: lib.decks[s.cards[top].deck]?.mid }} />
           ))}
           <CardFace lib={lib} cardId={top} deck={s.cards[top].deck} faceUp={false} width={w} />
         </>
@@ -586,7 +586,7 @@ function Stack({ card, x, y, z, dragging, dropTarget, blocking, onDown, onMenu, 
           <div
             key={kid}
             className="strip"
-            style={{ top: CH - 8 + i * STRIP, height: STRIP + 8, background: kc.faceUp ? d?.bg : d?.fg, color: kc.faceUp ? d?.fg : d?.bg, borderColor: d?.fg }}
+            style={{ top: CH - 8 + i * STRIP, height: STRIP + 8, background: kc.faceUp ? d?.light : d?.mid, color: d && !kc.faceUp ? onMid(d) : d?.dark, borderColor: d?.mid }}
             onPointerDown={(e) => onDown(e, kid, { x, y: y + CH - 8 + i * STRIP })}
             onPointerEnter={(e) => onHover(kid, e.currentTarget)}
             onPointerLeave={onLeave}
