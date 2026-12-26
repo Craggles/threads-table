@@ -150,18 +150,6 @@ export function blockingThreads(s: GameState, lib: CardLibrary) {
   return Object.values(s.threads).filter((t) => t.edge === 'top' && isCharacter(s, lib, t.card))
 }
 
-function guessWord(asks: string | undefined, words: string[]): string | null {
-  if (!asks) return null
-  const a = asks.toLowerCase()
-  const pick = (w: string) => words.find((x) => x.toLowerCase().startsWith(w)) ?? null
-  if (/^(who|whose|whom)\b/.test(a)) return pick('who')
-  if (/^why\b/.test(a)) return pick('why')
-  if (/^how\b/.test(a)) return pick('how')
-  if (/^where\b/.test(a)) return pick('where')
-  if (/^what (next|happens|now)\b/.test(a)) return pick('what')
-  return null
-}
-
 function freshState(): GameState {
   return {
     schema: 1,
@@ -302,7 +290,7 @@ function addThread(s: GameState, card: string, edge: Edge, word: string | null, 
   return id
 }
 
-/** Draw the top card (or a specific one) from a pile. Items and Things arrive with a Thread. */
+/** Draw the top card (or a specific one) from a pile. What's at stake arrives with a Thread. */
 function drawCard(s: GameState, ctx: RunCtx, pile: string, to: Dest, opts: { faceDown?: boolean; fall?: boolean; cardId?: string } = {}): string | null {
   const p = s.piles[pile]
   if (!p || !p.length) return null
@@ -312,13 +300,7 @@ function drawCard(s: GameState, ctx: RunCtx, pile: string, to: Dest, opts: { fac
   c.faceUp = !opts.faceDown
   c.reversed = !!opts.fall && ctx.lib.decks[c.deck]?.reversible ? ctx.rand() < 0.5 : false
   if (!placeAt(s, ctx.lib, id, to, ctx.rand)) placeAt(s, ctx.lib, id, { t: 'table' }, ctx.rand)
-  const kind = ctx.lib.decks[c.deck]?.kind
-  if (kind === 'item') {
-    const def = ctx.lib.cards[id]
-    addThread(s, id, 'top', guessWord(def?.asks, ctx.lib.thread.questionWords), def?.asks ?? '', ctx.pid)
-  } else if (kind === 'thing') {
-    addThread(s, id, 'top', null, '', ctx.pid)
-  }
+  if (ctx.lib.decks[c.deck]?.kind === 'thing') addThread(s, id, 'top', null, '', ctx.pid)
   // Out of the Blue is shown big to everyone, with Use it / Bury it.
   if (c.deck === 'out_of_the_blue' && c.faceUp) s.spotlight = { card: id, by: ctx.pid }
   return id
@@ -347,7 +329,7 @@ function destLabel(s: GameState, lib: CardLibrary, to: Dest): string {
         if (to.y === 0) return `the story (Scene ${Math.round(to.x) + 1})`
         return sc ? `the story, under ${cardName(lib, sc.id)}` : 'the story'
       }
-      const names: Record<string, string> = { outcome: 'the Outcome', villain: 'the Villain', thing: 'the Thing' }
+      const names: Record<string, string> = { outcome: 'the Outcome', villain: 'the Villain', thing: 'the Stakes' }
       return names[to.zone] ?? to.zone
     }
   }
@@ -480,7 +462,7 @@ function run(s: GameState, a: Action, ctx: RunCtx): string | null {
     case 'drawThing': {
       const id = drawCard(s, ctx, 'things', { t: 'zone', zone: 'thing', x: 0, y: 0 })
       if (!id) return null
-      return `drew the Thing: ${cardName(lib, id)}`
+      return `drew what's at stake: ${cardName(lib, id)}`
     }
     case 'setupScenes': {
       const fin = drawCard(s, ctx, 'scenes_finale', { t: 'zone', zone: 'outcome', x: 0, y: 0 })
@@ -631,7 +613,7 @@ function run(s: GameState, a: Action, ctx: RunCtx): string | null {
       if (!next && s.currentCol + 1 < STORY_COLS) {
         next = drawCard(s, ctx, 'scenePile', { t: 'zone', zone: 'story', x: s.currentCol + 1, y: 0 })
         if (!next) {
-          // Scene pile used up: the Finale moves in from the Outcome.
+          // Scene pile used up: the Ending moves in from the Outcome.
           const fin = topInZone(s, 'outcome')
           if (fin) {
             placeAt(s, lib, fin.id, { t: 'zone', zone: 'story', x: s.currentCol + 1, y: 0 }, rand)

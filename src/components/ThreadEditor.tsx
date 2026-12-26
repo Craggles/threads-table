@@ -3,6 +3,7 @@ import { activePlayer, isCharacter } from '../game/reducer'
 import type { Edge } from '../game/state'
 import { useGame } from './GameContext'
 import { usePlace } from './Menus'
+import { THREAD_STROKE } from './CardFace'
 
 export function ThreadEditor() {
   const { ui, setUi } = useGame()
@@ -45,9 +46,11 @@ function Editor() {
       <div className="menu-title">
         {te.mode === 'new' ? 'New Thread on' : 'Thread on'} {lib.cards[cardId]?.name}
       </div>
+      <div className="muted small">Which question? {te.mode === 'new' ? 'Click one to place it.' : ''}</div>
+      <PromptPicker value={word} onPick={(w) => (te.mode === 'new' ? place(w) : setWord(word === w ? null : w))} />
       <input
         autoFocus
-        placeholder="The question (optional)"
+        placeholder="Details, if you want them (optional)"
         value={text}
         maxLength={140}
         onChange={(e) => setText(e.target.value)}
@@ -55,18 +58,6 @@ function Editor() {
           if (e.key === 'Enter') te.mode === 'new' ? place(word) : save()
         }}
       />
-      <div className="word-row">
-        {lib.thread.questionWords.map((w) => (
-          <button
-            key={w}
-            className={`word${word === w ? ' on' : ''}`}
-            style={{ background: lib.thread.bg, color: lib.thread.fg, borderColor: word === w ? lib.thread.fg : 'transparent' }}
-            onClick={() => (te.mode === 'new' ? place(w) : setWord(word === w ? null : w))}
-          >
-            {w}
-          </button>
-        ))}
-      </div>
       {(character || edge === 'bottom') && (
         <div className="edge-row">
           Edge:
@@ -80,8 +71,8 @@ function Editor() {
       )}
       {te.mode === 'new' ? (
         <div className="popover-actions">
-          <span className="muted small">Click a word to place it</span>
-          <button onClick={() => place(null)}>Place with no word</button>
+          <span />
+          <button onClick={() => place(null)}>Place without a question</button>
         </div>
       ) : (
         <>
@@ -112,6 +103,20 @@ function Editor() {
           </div>
         </>
       )}
+    </div>
+  )
+}
+
+/** The Thread card's eight prompts (both sides), to choose which question a Thread asks. */
+export function PromptPicker({ value, onPick }: { value: string | null; onPick: (prompt: string) => void }) {
+  const { lib } = useGame()
+  return (
+    <div className="prompt-grid">
+      {lib.thread.prompts.map((p) => (
+        <button key={p} className={`prompt${value === p ? ' on' : ''}`} style={{ color: lib.thread.dark, backgroundImage: THREAD_STROKE }} onClick={() => onPick(p)}>
+          {p}
+        </button>
+      ))}
     </div>
   )
 }

@@ -61,6 +61,8 @@ describe('library', () => {
     expect(lib.cardsByDeck.scenes_middle).toHaveLength(22)
     expect(Object.keys(lib.decks).filter((k) => k.startsWith('items_'))).toHaveLength(4)
     expect(lib.cardsByDeck.items_cups).toHaveLength(10)
+    expect(lib.cardsByDeck.sparks).toHaveLength(40)
+    expect(lib.thread.prompts).toHaveLength(8)
   })
 })
 
@@ -132,13 +134,13 @@ describe('threads', () => {
     expect(s.step).toBe('opened')
   })
 
-  it('items drawn to a player tuck under their character with a Thread using their asks text', () => {
+  it('objects drawn to a player tuck under their character, without a Thread', () => {
     let s = fullSetup()
     s = play(s, [{ type: 'draw', pile: 'items_cups', to: { t: 'player', pid: 'a' } }])
     const arc = characterOf(s, lib, 'a')!
     const item = childrenOf(s, arc).find((id) => s.cards[id].deck === 'items_cups')!
-    const t = Object.values(s.threads).find((t) => t.card === item)!
-    expect(t.text).toBe(lib.cards[item].asks)
+    expect(item).toBeTruthy()
+    expect(Object.values(s.threads).some((t) => t.card === item)).toBe(false)
   })
 })
 

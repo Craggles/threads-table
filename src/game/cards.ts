@@ -5,15 +5,18 @@ export type DeckKey = string
 export interface CardDef {
   id: string
   deck: DeckKey
+  /** Name on one line, for menus and the log. */
   name: string
+  /** Name as laid out on the card, keeping designed line breaks. */
+  nameLines: string
   text?: string
   upright?: string
   reversed?: string
   use?: string
-  asks?: string
   note?: string
-  group?: string
   suit?: string
+  /** Sparks cards: labelled prompts. */
+  fields?: { label: string; value: string }[]
   image?: string | null
 }
 
@@ -28,8 +31,15 @@ export interface DeckDef {
   dark: string
   reversible: boolean
   backImage?: string | null
-  /** Text printed on the card back, if different from the deck name. */
-  backLabel?: string
+  /** Small label above the name on the front. */
+  cardLabel: string
+  /** Text printed on the card back, and an optional second line under a rule. */
+  backLabel: string
+  backSubLabel?: string
+  /** Small text at the foot of the card back (e.g. an Object suit's theme). */
+  backFooter?: string
+  nameSize: 'large' | 'small'
+  layout: 'band' | 'fields'
   kind: 'arcana' | 'item' | 'thing' | 'scene' | 'plain'
 }
 
@@ -42,6 +52,17 @@ export interface CastDef {
   dark: string
 }
 
+export interface ThreadDef {
+  label: string
+  light: string
+  mid: string
+  dark: string
+  /** The two sides of a Thread card, four prompts each (top, left, right, bottom). */
+  sides: string[][]
+  /** All prompts, in order. */
+  prompts: string[]
+}
+
 export interface CardLibrary {
   version: string
   decks: Record<DeckKey, DeckDef>
@@ -49,7 +70,7 @@ export interface CardLibrary {
   cards: Record<string, CardDef>
   cardsByDeck: Record<DeckKey, string[]>
   cast: CastDef[]
-  thread: { bg: string; fg: string; questionWords: string[] }
+  thread: ThreadDef
 }
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -62,58 +83,69 @@ function palette(c: any): { light: string; mid: string; dark: string } {
   }
 }
 
+const oneLine = (s: string) => s.replace(/\s*\n\s*/g, ' ')
+
+const FIELD_KEYS = ['name', 'noun', 'quirk', 'adjective', 'place']
+
 export function buildLibrary(json: any): CardLibrary {
   const decks: Record<string, DeckDef> = {}
   const deckOrder: string[] = []
   const cards: Record<string, CardDef> = {}
   const cardsByDeck: Record<string, string[]> = {}
 
-  const addDeck = (key: string, d: any, kind: DeckDef['kind'], label?: string) => {
+  const addDeck = (key: string, d: any, kind: DeckDef['kind'], over: Partial<DeckDef> = {}) => {
+    const label = over.label ?? d.label ?? key
     decks[key] = {
       key,
-      label: label ?? d.label ?? key,
+      label,
       ...palette(d.colors),
       reversible: !!d.reversible,
       backImage: d.backImage ?? null,
-      backLabel: d.backLabel,
+      cardLabel: d.cardLabel ?? label,
+      backLabel: d.backLabel ?? label,
+      backSubLabel: d.backSubLabel,
+      backFooter: d.backFooter,
+      nameSize: d.nameSize === 'small' ? 'small' : 'large',
+      layout: d.layout === 'fields' ? 'fields' : 'band',
       kind,
+      ...over,
     }
     deckOrder.push(key)
     cardsByDeck[key] = []
   }
   const addCard = (deck: string, c: any, extra: Partial<CardDef> = {}) => {
-    cards[c.id] = { ...c, ...extra, deck }
+    const raw = String(c.name ?? c.id)
+    const fields = decks[deck].layout === 'fields' ? FIELD_KEYS.filter((k) => c[k]).map((k) => ({ label: k, value: String(c[k]) })) : undefined
+    cards[c.id] = { ...c, ...extra, deck, name: oneLine(raw), nameLines: raw, fields }
     cardsByDeck[deck].push(c.id)
   }
 
   for (const [key, d] of Object.entries<any>(json.decks ?? {})) {
-    const kind: DeckDef['kind'] = d.reversible
-      ? 'arcana'
-      : key.startsWith('scenes')
-        ? 'scene'
-        : key === 'things'
-          ? 'thing'
-          : 'plain'
+    const kind: DeckDef['kind'] = d.reversible ? 'arcana' : key.startsWith('scenes') ? 'scene' : key === 'things' ? 'thing' : 'plain'
     addDeck(key, d, kind)
     for (const c of d.cards ?? []) addCard(key, c)
   }
 
-  // Items: one deck per suit, so each suit is its own pile.
+  // Objects: one deck per suit, so each suit is its own pile.
   if (json.items) {
-    for (const [suitKey, s] of Object.entries<any>(json.items.suits ?? {})) {
+    const it = json.items
+    for (const [suitKey, s] of Object.entries<any>(it.suits ?? {})) {
       const key = `items_${suitKey}`
-      addDeck(key, { ...json.items, backImage: s.backImage ?? json.items.backImage }, 'item', `${json.items.label ?? 'Items'} · ${s.label}`)
+      addDeck(key, { ...it, backImage: s.backImage ?? it.backImage }, 'item', {
+        label: `${it.label ?? 'Objects'} · ${s.label}`,
+        cardLabel: `${it.cardLabel ?? it.label ?? 'Objects'} – ${s.label}`,
+        backLabel: it.backLabel ?? it.label ?? 'Objects',
+        backSubLabel: s.label,
+        backFooter: s.theme,
+      })
       for (const c of s.cards ?? []) addCard(key, c, { suit: s.label })
     }
   }
 
-  const cast: CastDef[] = (json.cast ?? []).map((c: any) => ({
-    id: c.id,
-    name: c.name,
-    text: c.text ?? '',
-    ...palette(c.colors),
-  }))
+  const cast: CastDef[] = (json.cast ?? []).map((c: any) => ({ id: c.id, name: c.name, text: c.text ?? '', ...palette(c.colors) }))
 
+  const t = json.thread ?? {}
+  const sides: string[][] = t.sides ?? [t.questionWords ?? ['Why?', 'How?', 'Who?', 'Where from?', 'What next?']]
   return {
     version: json.version ?? '',
     decks,
@@ -121,11 +153,7 @@ export function buildLibrary(json: any): CardLibrary {
     cards,
     cardsByDeck,
     cast,
-    thread: {
-      bg: json.thread?.colors?.bg ?? '#FCE0EE',
-      fg: json.thread?.colors?.fg ?? '#B0306A',
-      questionWords: json.thread?.questionWords ?? ['Why?', 'How?', 'Who?', 'Where from?', 'What next?'],
-    },
+    thread: { label: t.label ?? 'Threads', ...palette(t.colors), sides, prompts: sides.flat() },
   }
 }
 
@@ -136,7 +164,7 @@ export async function loadLibrary(): Promise<CardLibrary> {
   return buildLibrary(await res.json())
 }
 
-/** Light or dark text, whichever reads better on the deck's mid colour (card backs, face-down strips). */
+/** Light or dark text, whichever reads better on the deck's mid colour (bands, card backs, face-down strips). */
 export function onMid(d: { light: string; mid: string; dark: string }): string {
   const hex = d.mid.replace('#', '')
   const [r, g, b] = [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))

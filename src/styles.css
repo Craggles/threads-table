@@ -231,25 +231,31 @@ kbd { font-family: var(--sans); font-size: 11px; color: var(--muted); border: 1p
 }
 .strip-deck { opacity: 0.7; text-transform: uppercase; font-size: 8px; letter-spacing: 0.04em; flex-shrink: 0; padding-top: 1px; }
 .strip-name { font-weight: 600; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.strip-tab { position: relative !important; height: 16px !important; font-size: 8px !important; padding: 0 3px !important; min-width: 22px; flex-shrink: 0; margin-top: -2px; }
+.strip-tab { position: relative !important; left: auto !important; width: 18px !important; height: 16px !important; font-size: 10px !important; padding: 0 !important; border-left-width: 3px !important; flex-shrink: 0; margin-top: -2px; }
 
 .tab-row { position: absolute; display: flex; gap: 2px; z-index: 3; }
 .thread-tab {
-  position: relative;
-  height: 22px;
-  border-radius: 5px;
-  border: 2px solid;
-  font-size: 10px;
-  font-weight: 700;
+  position: absolute;
+  left: 5px;
+  width: 110px;
+  height: 19px;
+  padding: 0 6px 0 8px;
+  background-color: #fff;
+  background-size: 160% 220%;
+  background-position: center;
+  border-radius: 4px;
+  border-left: 4px solid var(--pc);
+  font-family: var(--serif);
+  font-size: 9.5px;
+  letter-spacing: 0.03em;
   display: flex;
   align-items: center;
   justify-content: center;
-  overflow: visible;
-  white-space: nowrap;
   cursor: pointer;
   box-shadow: 0 2px 5px rgba(0, 0, 0, 0.35);
 }
-.thread-tab:hover { transform: scale(1.12); z-index: 5; }
+.tab-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.thread-tab:hover { z-index: 5 !important; filter: brightness(1.04); }
 .thread-tab.blocking { box-shadow: 0 0 0 2px var(--danger), 0 2px 5px rgba(0, 0, 0, 0.35); }
 .thread-tab.fresh { animation: glow 2s ease-in-out infinite; }
 @keyframes glow { 50% { box-shadow: 0 0 10px 2px rgba(255, 220, 160, 0.8); } }
@@ -264,8 +270,8 @@ kbd { font-family: var(--sans); font-size: 11px; color: var(--muted); border: 1p
   border: 1px solid var(--line);
   padding: 8px 10px;
   border-radius: 8px;
-  font-size: 13px;
-  font-weight: 400;
+  font-family: var(--sans);
+  font-size: 14px;
   white-space: normal;
   width: 240px;
   line-height: 1.35;
@@ -274,9 +280,13 @@ kbd { font-family: var(--sans); font-size: 11px; color: var(--muted); border: 1p
   text-align: left;
 }
 .thread-tab:hover .tip { display: block; }
+.prompt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+.prompt { background-color: #fff; background-size: 170% 260%; background-position: center; border: 2px solid transparent; font-family: var(--serif); font-size: 13px; padding: 6px 8px; white-space: normal; text-align: center; }
+.prompt:hover:not(:disabled) { background-color: #fff; border-color: var(--gold-soft); }
+.prompt.on { border-color: var(--gold); }
 
 .ghost { position: absolute; z-index: 100001; pointer-events: none; opacity: 0.9; transform: rotate(-2deg); filter: drop-shadow(0 16px 30px rgba(0, 0, 0, 0.6)); }
-.thread-ghost { width: 60px; height: 24px; border-radius: 5px; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.thread-ghost { width: 120px; height: 19px; border-radius: 4px; background-color: #fff; background-size: 160% 220%; background-position: center; font-family: var(--serif); font-size: 10px; display: flex; align-items: center; justify-content: center; }
 
 .pick-banner, .drop-hint {
   position: absolute;
@@ -465,27 +475,44 @@ kbd { font-family: var(--sans); font-size: 11px; color: var(--muted); border: 1p
 .stage-actions.left { justify-content: flex-start; }
 .big-btn { padding: 11px 20px; font-size: 16px; }
 .on-choice { border-color: var(--gold) !important; color: var(--gold); }
-.thing-thread { display: flex; flex-direction: column; gap: 8px; }
+.thing-thread { display: flex; flex-direction: column; gap: 8px; max-width: 520px; }
 
-/* ---------- archetype (character) cards, from the Figma design at 180 × 252 ---------- */
-.card.arch { padding: 0; border: none; border-radius: 10.67px; background: #fff; color: var(--ink); }
-.arch-trim { position: absolute; left: 0; top: 0; width: 180px; height: 252px; transform: scale(1.33333); transform-origin: 0 0; padding: 9px; display: flex; flex-direction: column; gap: 9px; overflow: hidden; }
+/* ---------- card designs (from Figma, laid out at 180 × 252 and scaled by 4/3) ---------- */
+.card.face { padding: 0; border: none; border-radius: 10.67px; background: #fff; color: var(--ink); }
+.card.face.back { background: var(--accent); }
+.design { position: absolute; left: 0; top: 0; width: 180px; height: 252px; transform: scale(1.33333); transform-origin: 0 0; padding: 9px; display: flex; flex-direction: column; overflow: hidden; }
+.design p { margin: 0; text-box: trim-both cap alphabetic; overflow-wrap: break-word; }
+.band { position: absolute; pointer-events: none; mask-size: 100% 100%; mask-repeat: no-repeat; -webkit-mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; }
+.front-content { flex: 1 0 0; min-height: 0; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 9px; }
+.front-content.fields { gap: 24px; }
+.front-title { position: relative; display: flex; flex-direction: column; gap: 8px; width: 100%; text-align: center; }
+.front-label { font-family: var(--label); font-weight: 700; font-size: 8px; line-height: normal; letter-spacing: 0.12em; text-transform: uppercase; }
+.front-name { font-family: var(--serif); font-weight: 400; letter-spacing: 0.06em; white-space: pre-line; }
+.front-name.large { font-size: 18px; line-height: 20px; }
+.front-name.small { font-size: 14px; line-height: 16px; }
+.front-text { position: relative; width: 100%; font-family: var(--serif); font-size: 10px; line-height: 14px; letter-spacing: 0.04em; text-align: center; white-space: pre-line; }
+.card-art { position: relative; max-width: 100%; max-height: 64px; object-fit: contain; }
+.field { position: relative; display: flex; flex-direction: column; gap: 6px; width: 100%; text-align: center; }
+.field-label { font-family: var(--label); font-weight: 700; font-size: 6px; line-height: normal; letter-spacing: 0.12em; text-transform: uppercase; }
+.field-value { font-family: var(--serif); font-size: 10px; line-height: 14px; letter-spacing: 0.06em; }
+.design.arch { gap: 9px; }
 .arch-half { flex: 1 0 0; min-height: 0; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 9px; }
 .arch-flip { flex: 1 0 0; min-height: 0; display: flex; transform: rotate(180deg); }
-.arch-band { position: absolute; left: calc(50% - 1.96px); top: calc(50% - 0.52px); width: 237.5px; height: 90px; background: var(--accent); transform: translate(-50%, -50%) rotate(-10deg); filter: url(#brush); }
-.arch-band.flipped { left: calc(50% + 1.96px); top: calc(50% + 0.02px); transform: translate(-50%, -50%) rotate(170deg); }
-.arch-title { position: relative; display: flex; flex-direction: column; gap: 4px; width: 100%; text-align: center; overflow-wrap: break-word; }
-.arch-title p, .arch-text, .arch-back-label { margin: 0; text-box: trim-both cap alphabetic; }
-.arch-prefix { font-family: 'Crimson Pro', Georgia, serif; font-weight: 700; font-size: 8px; line-height: normal; letter-spacing: 0.12em; text-transform: uppercase; }
-.arch-name { font-family: 'Faculty Glyphic', Georgia, serif; font-weight: 400; font-size: 18px; line-height: normal; letter-spacing: 0.06em; }
-.arch-text { position: relative; width: 100%; font-family: 'Faculty Glyphic', Georgia, serif; font-size: 10px; line-height: 14px; letter-spacing: 0.04em; text-align: center; overflow-wrap: break-word; }
-.card.arch-back { background: var(--accent); }
-.arch-back .arch-trim { align-items: center; justify-content: center; gap: 10px; }
-.arch-back-band { position: absolute; left: calc(50% + 6.96px); top: calc(50% + 0.87px); width: 230px; height: 80px; background: #fff; transform: translate(-50%, -50%) rotate(-10deg); filter: url(#brush); }
-.arch-back-labels { position: relative; display: flex; flex-direction: column; align-items: center; gap: 9px; padding: 9px; width: 100%; }
-.arch-back-label { font-family: 'Crimson Pro', Georgia, serif; font-weight: 700; font-size: 10px; line-height: normal; letter-spacing: 0.12em; text-transform: uppercase; text-align: center; color: var(--ink); }
-.arch-back-label.flipped { transform: rotate(180deg); }
-.arch-back-rule { width: 32px; height: 0.5px; background: var(--ink); }
+.arch-title { position: relative; display: flex; flex-direction: column; gap: 4px; width: 100%; text-align: center; }
+.arch-title .front-name { line-height: normal; }
+.back-labels { position: relative; flex: 1 0 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 9px; padding: 9px; }
+.back-label { position: relative; font-family: var(--label); font-weight: 700; font-size: 10px; line-height: normal; letter-spacing: 0.12em; text-transform: uppercase; text-align: center; color: var(--dark); }
+.back-label.flipped { transform: rotate(180deg); }
+.back-rule { position: relative; width: 32px; height: 0.5px; background: var(--dark); }
+.back-footer { position: absolute; left: 18px; right: 18px; bottom: 18px; font-family: var(--serif); font-size: 10px; line-height: 14px; letter-spacing: 0.04em; text-align: center; color: var(--dark); }
+.thread-card { background: #fff; }
+.thread-stroke { position: absolute; width: 237.53px; height: 37.83px; background-size: 100% 100%; pointer-events: none; }
+.thread-layout { position: relative; flex: 1 0 0; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.thread-prompt { position: relative; width: 100%; font-family: var(--serif); font-size: 10px; line-height: 16px; letter-spacing: 0.06em; text-align: center; color: var(--ink); white-space: nowrap; }
+.thread-middle { position: relative; flex: 1 0 0; min-height: 0; display: flex; align-items: center; justify-content: space-between; width: 100%; }
+.thread-middle .back-label { flex: 1 0 0; color: var(--ink); }
+.thread-prompt.side { width: 8px; writing-mode: vertical-rl; display: flex; align-items: center; justify-content: center; }
+.thread-prompt.side.left { transform: rotate(180deg); }
 
 /* ---------- card gallery (#/cards) ---------- */
 .gallery { height: 100%; overflow-y: auto; background: #1e1e1e; padding: 24px 40px 40px; }

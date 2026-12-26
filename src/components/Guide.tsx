@@ -14,6 +14,7 @@ import {
 } from '../game/reducer'
 import type { Step } from '../game/state'
 import { CardFace } from './CardFace'
+import { PromptPicker } from './ThreadEditor'
 import { useGame } from './GameContext'
 
 const STAGE_STEPS: Step[] = ['players', 'characters', 'villain', 'villainThreads', 'scenes']
@@ -141,8 +142,8 @@ function Intro() {
         <Big id={fear} label="Fear" />
       </div>
       <Tip>
-        Your archetype starts upright. If its reversed meaning suits your character better, turn it round. If an Item would help your story, you can draw one from the
-        Items decks on the table.
+        Your archetype starts upright. If its reversed meaning suits your character better, turn it round. If an Object would help your story, you can draw one from the
+        Objects decks on the table.
       </Tip>
       <div className="stage-actions">
         {ch && (
@@ -168,7 +169,7 @@ function Villain() {
   return (
     <>
       <h1>The Villain</h1>
-      <p className="stage-lead">The Villain is built like a character: an archetype taken as it falls (upright or reversed) and a Want. They want control of the Thing.</p>
+      <p className="stage-lead">The Villain is built like a character: an archetype taken as it falls (upright or reversed) and a Want. They want what’s at stake.</p>
       <div className="stage-cards">
         <div className="stage-slot">
           <Big id={v?.id} label="Villain" />
@@ -187,17 +188,17 @@ function Villain() {
           )}
         </div>
         <div className="stage-slot">
-          <Big id={thing?.id} label="The Thing" />
+          <Big id={thing?.id} label="The Stakes" />
           {want && !thing && (
             <button className="primary" onClick={() => dispatch({ type: 'drawThing' })}>
-              Draw the Thing
+              Draw what’s at stake
             </button>
           )}
         </div>
       </div>
       {done && (
         <div className="stage-prompt">
-          <b>Together:</b> give the Villain a backstory. Who are they, and why do they want {cardName(lib, thing!.id)}?
+          <b>Together:</b> give the Villain a backstory. Who are they, and why do they want it?
         </div>
       )}
       <div className="stage-actions">
@@ -225,32 +226,21 @@ function ThreadsIntro() {
       <h1>Opening Threads</h1>
       <div className="stage-explain">
         <p>
-          Every unresolved question in the story is a <b>Thread</b>, a token tucked under the card it belongs to. Threads come from characters who'd refuse a Scene, from
-          new things introduced in a bridge, and from every Item.
+          Every unanswered question in the story is a <b>Thread</b>: a Thread card tucked under the card it belongs to, with the question peeking out. Threads come from
+          characters who'd refuse a Scene and from anything new a bridge brings in.
         </p>
         <p>
           Closing a Thread (answering it with a bridge the table buys) scores it for the player who closed it. <b>Everyone wins together</b> by finishing the story with every
           Thread closed.
         </p>
       </div>
-      <p className="stage-lead">The Thing arrives with a Thread. What's the question?</p>
+      <p className="stage-lead">What’s at stake arrives with a Thread. Which question does it ask?</p>
       <div className="thing-thread">
         {thingThread ? (
           <>
-            <div className="word-row">
-              {lib.thread.questionWords.map((w) => (
-                <button
-                  key={w}
-                  className={`word${thingThread.word === w ? ' on' : ''}`}
-                  style={{ background: lib.thread.bg, color: lib.thread.fg, borderColor: thingThread.word === w ? lib.thread.fg : 'transparent' }}
-                  onClick={() => dispatch({ type: 'editThread', id: thingThread.id, word: thingThread.word === w ? null : w })}
-                >
-                  {w}
-                </button>
-              ))}
-            </div>
+            <PromptPicker value={thingThread.word} onPick={(w) => dispatch({ type: 'editThread', id: thingThread.id, word: thingThread.word === w ? null : w })} />
             <input
-              placeholder="e.g. Why does the Villain need it now? (optional)"
+              placeholder="Details, if you want them (optional)"
               value={text}
               onChange={(e) => setText(e.target.value)}
               onBlur={save}
@@ -258,13 +248,13 @@ function ThreadsIntro() {
             />
           </>
         ) : (
-          <button onClick={(e) => addOn(thing?.id, e)}>Add a Thread to the Thing</button>
+          <button onClick={(e) => addOn(thing?.id, e)}>Add a Thread to the Stakes</button>
         )}
       </div>
       <p>Did the Villain's introduction raise any other questions?</p>
       <div className="stage-actions left">
         <button onClick={(e) => addOn(v?.id, e)}>+ Thread on the Villain</button>
-        <button onClick={(e) => addOn(thing?.id, e)}>+ Thread on the Thing</button>
+        <button onClick={(e) => addOn(thing?.id, e)}>+ Thread on the Stakes</button>
         <span className="muted small">
           {castThreads.length} Thread{castThreads.length === 1 ? '' : 's'} open
         </span>
@@ -298,7 +288,7 @@ function Scenes() {
       {!ready ? (
         <>
           <p className="stage-lead">
-            The story is a line of Scenes: one Opening, then 3 or 4 Middles, then a Finale. The Finale is face up from the start, so everyone knows where the story is heading.
+            The story is a line of Scenes: one Opening, then 3 or 4 Middles, then an Ending. The Ending is face up from the start, so everyone knows where the story is heading.
           </p>
           <div className="stage-actions left">
             <span>How many Middles?</span>
@@ -318,7 +308,7 @@ function Scenes() {
       ) : (
         <>
           <p className="stage-lead">
-            The story is heading for <b>{outcome ? cardName(lib, outcome.id) : 'the Finale'}</b>. The party starts with <b>{cur ? cardName(lib, cur.id) : '—'}</b>
+            The story is heading for <b>{outcome ? cardName(lib, outcome.id) : 'the Ending'}</b>. The party starts with <b>{cur ? cardName(lib, cur.id) : '—'}</b>
             {com ? (
               <>
                 , and <b>{cardName(lib, com.id)}</b> is coming up after it

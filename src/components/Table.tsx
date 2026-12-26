@@ -22,7 +22,7 @@ import {
 } from '../game/layout'
 import { activePlayer, blockingThreads, cascadeOf, characterOf, childrenOf, isCharacter, pileLabel, sceneAt, type Dest } from '../game/reducer'
 import type { CardState, GameState, Thread } from '../game/state'
-import { CardFace } from './CardFace'
+import { CardFace, THREAD_STROKE, ThreadCard } from './CardFace'
 import { useGame } from './GameContext'
 
 const STRIP = 28
@@ -349,7 +349,7 @@ export function Table() {
           </div>
         )}
         {drag?.kind === 'thread' && drag.moved && (
-          <div className="ghost thread-ghost" style={{ left: drag.x - 30, top: drag.y - 12, background: lib.thread.bg, color: lib.thread.fg }}>
+          <div className="ghost thread-ghost" style={{ left: drag.x - 60, top: drag.y - 9, color: lib.thread.dark, backgroundImage: THREAD_STROKE }}>
             Thread
           </div>
         )}
@@ -468,7 +468,7 @@ function Players({ s, lib, targetZone }: { s: GameState; lib: CardLibrary; targe
           >
             <div className="pz-header">
               <span className="pz-name">{p.name}</span>
-              <span className="pz-threads" style={{ background: lib.thread.bg, color: lib.thread.fg }} onPointerDown={(e) => e.stopPropagation()} title="Threads collected">
+              <span className="pz-threads" style={{ background: lib.thread.mid, color: lib.thread.dark }} onPointerDown={(e) => e.stopPropagation()} title="Threads collected">
                 {mine.length}
                 {mine.length > 0 && (
                   <span className="pz-threads-list">
@@ -531,7 +531,7 @@ function Pile({
         </div>
       )}
       <div className="pile-label" style={{ top: h + 5 }}>
-        {pile === 'scenePile' ? '' : pileLabel(lib, pile).replace(/^Items · /, '')} <b>{ids.length}</b>
+        {pile === 'scenePile' ? '' : pileLabel(lib, pile).replace(/^Objects · /, '')} <b>{ids.length}</b>
       </div>
     </div>
   )
@@ -542,13 +542,10 @@ function ThreadSupply({ lib, onPointerDown }: { lib: CardLibrary; onPointerDown:
   const w = CW * p.scale
   return (
     <div className="thread-supply" style={{ left: p.x, top: p.y, width: w, height: CH * p.scale }} onPointerDown={onPointerDown} title="Drag a Thread onto a card">
-      {[0, 1, 2].map((i) => (
-        <div key={i} className="supply-token" style={{ background: lib.thread.bg, color: lib.thread.fg, borderColor: lib.thread.fg, top: 14 + i * 28, transform: `rotate(${(i - 1) * 5}deg)` }}>
-          {lib.thread.questionWords[i]}
-        </div>
-      ))}
+      <div className="pile-layer" style={{ width: w, height: CH * p.scale, top: 3, left: 3, background: lib.thread.mid }} />
+      <ThreadCard thread={lib.thread} width={w} />
       <div className="pile-label" style={{ top: CH * p.scale + 5 }}>
-        Threads
+        {lib.thread.label} <b>∞</b>
       </div>
     </div>
   )
@@ -611,8 +608,8 @@ function Stack({ card, x, y, z, dragging, dropTarget, blocking, onDown, onMenu, 
       >
         <CardFace lib={lib} cardId={card.id} deck={card.deck} faceUp={card.faceUp} reversed={card.reversed} width={CW} />
       </div>
-      <TabRow threads={top} y={-24} blocking={blocking} />
-      <TabRow threads={bottom} y={CH + kids.length * STRIP + 2} blocking={blocking} />
+      <TabRow threads={top} y={2} blocking={blocking} up />
+      <TabRow threads={bottom} y={CH + kids.length * STRIP - 2} blocking={blocking} />
     </div>
   )
 }
@@ -631,34 +628,43 @@ function Enlarged({ id, rect }: { id: string; rect: DOMRect }) {
   )
 }
 
-function TabRow({ threads, y, blocking }: { threads: Thread[]; y: number; blocking: Set<string> }) {
+const TAB_H = 17
+
+/** Threads tucked under a card, peeking out above (top edge) or below (bottom edge), one under another. */
+function TabRow({ threads, y, blocking, up }: { threads: Thread[]; y: number; blocking: Set<string>; up?: boolean }) {
   if (!threads.length) return null
-  const w = Math.min(58, (CW + 30) / threads.length)
   return (
-    <div className="tab-row" style={{ top: y, left: CW / 2 - (w * threads.length) / 2, width: w * threads.length }}>
-      {threads.map((t) => (
-        <ThreadTab key={t.id} t={t} style={{ width: w - 2 }} blocking={blocking.has(t.id)} />
+    <>
+      {threads.map((t, i) => (
+        <ThreadTab key={t.id} t={t} blocking={blocking.has(t.id)} style={{ top: up ? y - (i + 1) * TAB_H : y + i * TAB_H, zIndex: -1 - i }} />
       ))}
-    </div>
+    </>
   )
 }
 
 function ThreadTab({ t, style, blocking, className = '' }: { t: Thread; style: React.CSSProperties; blocking: boolean; className?: string }) {
   const { s, lib, setUi } = useGame()
   const opener = t.openedBy ? s.players[t.openedBy] : null
+  const compact = className.includes('strip-tab')
   return (
     <div
       className={`thread-tab ${className}${blocking ? ' blocking' : ''}${t.openedTurn === s.turn && s.phase === 'play' ? ' fresh' : ''}`}
-      style={{ ...style, background: lib.thread.bg, color: lib.thread.fg, borderColor: opener?.color ?? lib.thread.fg }}
+      style={{ ...style, color: lib.thread.dark, ['--pc' as string]: opener?.color ?? lib.thread.mid, backgroundImage: compact ? undefined : THREAD_STROKE }}
       onPointerDown={(e) => e.stopPropagation()}
       onClick={(e) => {
         e.stopPropagation()
         setUi({ threadEdit: { mode: 'edit', id: t.id, x: e.clientX, y: e.clientY } })
       }}
     >
-      {t.word ?? '?'}
+      <span className="tab-text">{compact ? '?' : t.word ?? (t.text || 'Open question')}</span>
       <span className="tip">
-        <b>{[t.word, t.text].filter(Boolean).join(' ') || 'Open Thread'}</b>
+        <b>{t.word ?? 'Open question'}</b>
+        {t.text && (
+          <>
+            <br />
+            {t.text}
+          </>
+        )}
         <br />
         Opened by {opener?.name ?? 'someone'} on turn {t.openedTurn}
         {blocking && (

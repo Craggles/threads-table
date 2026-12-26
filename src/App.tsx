@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { BrushFilter, CardFace } from './components/CardFace'
+import { CardFace, ThreadCard } from './components/CardFace'
 import { Centered, Room } from './components/Room'
 import { loadLibrary, type CardLibrary } from './game/cards'
 import { createRoom } from './sync'
@@ -35,7 +35,6 @@ export function App() {
   const m = hash.match(/^#\/r\/([a-z0-9]+)/i)
   return (
     <>
-      <BrushFilter />
       {m ? <Room key={m[1]} roomId={m[1].toLowerCase()} lib={lib} /> : hash.startsWith('#/cards') ? <Gallery lib={lib} deck={hash.split('/')[2]} /> : <Home lib={lib} />}
     </>
   )
@@ -92,6 +91,13 @@ function Gallery({ lib, deck }: { lib: CardLibrary; deck?: string }) {
         ))}
       </div>
       <div className="gallery-grid">
+        {key === lib.deckOrder[0] && (
+          <div className="gallery-pair">
+            {lib.thread.sides.map((_, i) => (
+              <ThreadCard key={i} thread={lib.thread} side={i} width={180} />
+            ))}
+          </div>
+        )}
         {lib.cardsByDeck[key].map((id) => (
           <div key={id} className="gallery-pair">
             <CardFace lib={lib} cardId={id} deck={key} faceUp width={180} />

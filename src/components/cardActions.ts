@@ -42,7 +42,7 @@ export function cardActions(g: GameCtx, id: string, at: { x: number; y: number }
       { label: 'Coming up', run: () => dispatch({ type: 'move', card: id, to: { t: 'zone', zone: 'story', x: s.currentCol + 1, y: 0 } }) },
       { label: 'The Outcome', run: () => dispatch({ type: 'move', card: id, to: { t: 'zone', zone: 'outcome', x: 0, y: 0 } }) },
       { label: 'The Villain', run: () => dispatch({ type: 'move', card: id, to: { t: 'zone', zone: 'villain', x: 0, y: 0 } }) },
-      { label: 'The Thing', run: () => dispatch({ type: 'move', card: id, to: { t: 'zone', zone: 'thing', x: 0, y: 0 } }) },
+      { label: 'The Stakes', run: () => dispatch({ type: 'move', card: id, to: { t: 'zone', zone: 'thing', x: 0, y: 0 } }) },
     ],
   })
   items.push({

@@ -72,10 +72,10 @@ function CloseThreads({ preselect, onClose }: { preselect: string[]; onClose: ()
             {ts.map((t) => (
               <label key={t.id} className="thread-check">
                 <input type="checkbox" checked={sel.has(t.id)} onChange={() => toggle(t.id)} />
-                <span className="word-pill" style={{ background: lib.thread.bg, color: lib.thread.fg }}>
-                  {t.word ?? '?'}
+                <span className="word-pill" style={{ background: lib.thread.mid, color: lib.thread.dark }}>
+                  {t.word ?? 'Open question'}
                 </span>
-                <span>{t.text || <i className="muted">(no text)</i>}</span>
+                {t.text && <span>{t.text}</span>}
                 {t.card !== root && <span className="muted small"> on {cardName(lib, t.card)}</span>}
                 {t.edge === 'top' && blockingThreads(s, lib).some((b) => b.id === t.id) && <span className="tag">blocking</span>}
                 <span className="muted small"> · turn {t.openedTurn}</span>
@@ -247,9 +247,9 @@ function Help({ onClose }: { onClose: () => void }) {
       <div className="help">
         <h3>The table</h3>
         <ul>
-          <li><b>The story</b> runs left to right: one column per Scene. Cards brought in during a Scene (an Out of the Blue card, an Item nobody holds) go in the column under it. <b>Current</b> and <b>Coming up</b> are labelled; the Outcome sits at the far end.</li>
-          <li><b>Your character</b> sits in your area, with its Want, Fear and any Items you hold tucked underneath.</li>
-          <li><b>Decks</b> you use during play (Items, Out of the Blue, Threads) are on the right. <b>More decks…</b> opens the rest.</li>
+          <li><b>The story</b> runs left to right: one column per Scene. Cards brought in during a Scene (an Out of the Blue card, an Object nobody holds) go in the column under it. <b>Current</b> and <b>Coming up</b> are labelled; the Outcome sits at the far end.</li>
+          <li><b>Your character</b> sits in your area, with its Want, Fear and any Objects you hold tucked underneath.</li>
+          <li><b>Decks</b> you use during play (Objects, Out of the Blue, Sparks, Threads) are on the right. Sparks are optional: draw one any time for a bit of inspiration. <b>More decks…</b> opens the rest.</li>
         </ul>
         <h3>Cards</h3>
         <ul>
@@ -261,9 +261,9 @@ function Help({ onClose }: { onClose: () => void }) {
         </ul>
         <h3>Threads</h3>
         <ul>
-          <li>Drag a Thread from the supply onto a card (drop on the lower half of a character for the bottom edge), or click a card → Add Thread.</li>
-          <li>Pick a question word; typing the question is optional. Click a Thread tab to edit, move, remove or close it.</li>
-          <li>Glowing Threads were opened this turn. Red-outlined ones on a character's top edge are blocking.</li>
+          <li>A Thread is an unanswered question, tucked under the card it belongs to. Try to answer them all before the end.</li>
+          <li>Drag a Thread card from the supply onto a card (drop on the lower half of a character for the bottom edge), or click a card → Add Thread, then pick its question. Details are optional.</li>
+          <li>Click a Thread to change it, move it to the other edge, remove it or close it. Glowing Threads were opened this turn; red-outlined ones on a character's top edge are blocking.</li>
         </ul>
         <h3>The guide</h3>
         <p>The bar under the top bar always says what phase you're in, whose go it is and what to do next. Anyone can press its buttons, and you can always do things by hand instead. “Hide tips” keeps just the essentials.</p>

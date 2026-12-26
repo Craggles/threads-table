@@ -31,7 +31,7 @@ export const REGIONS = {
 export const SLOTS: Record<string, { x: number; y: number; label: string }> = {
   outcome: { x: 1170, y: STORY.sceneY, label: 'The Outcome' },
   villain: { x: 1330, y: STORY.sceneY, label: 'Villain' },
-  thing: { x: 1460, y: STORY.sceneY, label: 'The Thing' },
+  thing: { x: 1460, y: STORY.sceneY, label: 'The Stakes' },
 }
 
 export const SCENE_PILE_POS = { x: 1030, y: STORY.sceneY }
@@ -49,7 +49,7 @@ export function playerZoneRect(seat: number): Rect {
 /** Decks used during play sit on the table (small). The rest live in the "More decks" drawer. */
 export function tableDecks(lib: CardLibrary): string[] {
   const items = lib.deckOrder.filter((k) => lib.decks[k].kind === 'item')
-  return [...items, ...(lib.decks.out_of_the_blue ? ['out_of_the_blue'] : [])]
+  return [...items, ...['out_of_the_blue', 'sparks'].filter((k) => lib.decks[k])]
 }
 
 export function drawerDecks(lib: CardLibrary): string[] {

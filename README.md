@@ -29,12 +29,18 @@ Refreshing the page or coming back later puts you straight back at the table. If
 
 ## Editing the cards
 
-All card text lives in **`public/cards.json`** (deck names too: the `arcana` deck is labelled "Archetypes" there, and its optional `backLabel` sets the word printed on the card back). Edit it on GitHub (open the file, click the pencil, then **Commit changes**). The site rebuilds in about a minute. Reload the page to see the new text.
+All card text lives in **`public/cards.json`**, matching the Figma card designs. Edit it on GitHub (open the file, click the pencil, then **Commit changes**). The site rebuilds in about a minute. Reload the page to see the new text.
 
 - Text changes show up immediately, even in a game that's already running.
 - **Added or removed cards** only appear after **☰ → New game** (a running game keeps the cards it started with).
 - Keep each card's `id` unique and unchanged. The table tracks cards by `id`.
+- `\n` in a name or text is a line break, kept exactly as designed.
+- Each deck has `colors` (`light`, `mid` for the brush band and card back, `dark` for text), a `label` (its name in the app), `cardLabel` (the small word above the name), `backLabel` / `backSubLabel` (the card back), and `nameSize` (`small` for longer names).
+- **Objects** are grouped by suit under `items`. Each suit's `theme` is printed on its card backs.
+- **Sparks** cards have `name`, `noun`, `quirk`, `adjective` and `place`.
+- **Threads:** `thread.sides` holds the Thread card's two sides, four questions each (top, left, right, bottom). These are the questions players pick from when placing a Thread.
 - If the site shows "Couldn't load the cards", the JSON is broken. Usually it's a missing comma or quote. Paste the file into https://jsonlint.com to find the problem.
+- To check designs, open the card gallery at **`#/cards`** (for example `https://craggles.github.io/threads-table/#/cards`).
 
 ### Adding artwork later
 
