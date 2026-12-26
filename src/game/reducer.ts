@@ -24,6 +24,7 @@ export type Action =
   | { type: 'newGame' }
   // guided setup
   | { type: 'beginSetup' }
+  | { type: 'drawCharacterCard'; pid: string; deck: 'arcana' | 'wants' | 'fears' }
   | { type: 'nextIntro' }
   | { type: 'villainCard' }
   | { type: 'villainWant' }
@@ -426,19 +427,18 @@ function run(s: GameState, a: Action, ctx: RunCtx): string | null {
 
     // ----- guided setup -----
     case 'beginSetup': {
-      // Each player: a character card (upright) with their Want and Fear tucked under it.
-      const dealt: string[] = []
-      for (const pid of s.order) {
-        if (characterOf(s, lib, pid)) continue
-        const arc = drawCard(s, ctx, 'arcana', { t: 'player', pid })
-        if (!arc) break
-        drawCard(s, ctx, 'wants', { t: 'tuck', parent: arc })
-        drawCard(s, ctx, 'fears', { t: 'tuck', parent: arc })
-        dealt.push(`${playerName(s, pid)}: ${cardName(lib, arc)}`)
-      }
       s.step = 'characters'
       s.stageIdx = 0
-      return dealt.length ? `dealt the characters (${dealt.join('; ')})` : 'began setup'
+      return 'began setup'
+    }
+    case 'drawCharacterCard': {
+      // An archetype (upright) goes in the player's area; their Want and Fear tuck under it.
+      const ch = characterOf(s, lib, a.pid)
+      if (a.deck === 'arcana' && ch) return null
+      const id = drawCard(s, ctx, a.deck, ch ? { t: 'tuck', parent: ch } : { t: 'player', pid: a.pid })
+      if (!id) return null
+      const what = a.deck === 'arcana' ? 'archetype' : a.deck === 'wants' ? 'Want' : 'Fear'
+      return `drew ${playerName(s, a.pid)}'s ${what}: ${cardName(lib, id)}`
     }
     case 'nextIntro': {
       if (s.stageIdx + 1 < s.order.length) {

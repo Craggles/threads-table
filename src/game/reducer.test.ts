@@ -43,7 +43,10 @@ function withPlayers(n = 3) {
 function fullSetup(n = 3, middles = 3) {
   return play(withPlayers(n), [
     { type: 'beginSetup' },
-    ...Array.from({ length: n }, () => ({ type: 'nextIntro' }) as Action),
+    ...['a', 'b', 'c', 'd', 'e', 'f'].slice(0, n).flatMap((pid) => [
+      ...(['arcana', 'wants', 'fears'] as const).map((deck) => ({ type: 'drawCharacterCard', pid, deck }) as Action),
+      { type: 'nextIntro' } as Action,
+    ]),
     { type: 'villainCard' },
     { type: 'villainWant' },
     { type: 'drawThing' },
@@ -67,8 +70,9 @@ describe('library', () => {
 })
 
 describe('guided setup', () => {
-  it('deals each player a character with their Want and Fear tucked under it', () => {
-    const s = play(withPlayers(3), [{ type: 'beginSetup' }])
+  it('each player draws an archetype, with their Want and Fear tucked under it', () => {
+    const draws = ['a', 'b', 'c'].flatMap((pid) => (['arcana', 'wants', 'fears'] as const).map((deck) => ({ type: 'drawCharacterCard', pid, deck }) as Action))
+    const s = play(withPlayers(3), [{ type: 'beginSetup' }, ...draws])
     expect(s.step).toBe('characters')
     for (const pid of ['a', 'b', 'c']) {
       const ch = characterOf(s, lib, pid)!

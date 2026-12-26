@@ -112,7 +112,7 @@ function Welcome() {
       </p>
       <div className="stage-actions">
         <button className="primary big-btn" disabled={!n} onClick={() => dispatch({ type: 'beginSetup' })}>
-          Everyone's here: deal the characters
+          Everyone's here: make the characters
         </button>
       </div>
     </>
@@ -134,12 +134,33 @@ function Intro() {
         <span style={{ color: p?.color }}>{p?.name ?? 'Someone'}</span>'s character
       </h1>
       <p className="stage-lead">
-        {p?.name}, introduce your character to the table. Make the three cards fit together: who are they, what do they want, and what are they afraid of?
+        {p?.name}, draw your three cards, then introduce your character to the table. Make the cards fit together: who are they, what do they want, and what are they afraid of?
       </p>
       <div className="stage-cards">
-        <Big id={ch} label="Archetype" />
-        <Big id={want} label="Want" />
-        <Big id={fear} label="Fear" />
+        <div className="stage-slot">
+          <Big id={ch} label="Archetype" />
+          {pid && !ch && (
+            <button className="primary" onClick={() => dispatch({ type: 'drawCharacterCard', pid, deck: 'arcana' })}>
+              Draw your archetype
+            </button>
+          )}
+        </div>
+        <div className="stage-slot">
+          <Big id={want} label="Want" />
+          {pid && ch && !want && (
+            <button className="primary" onClick={() => dispatch({ type: 'drawCharacterCard', pid, deck: 'wants' })}>
+              Draw your Want
+            </button>
+          )}
+        </div>
+        <div className="stage-slot">
+          <Big id={fear} label="Fear" />
+          {pid && ch && want && !fear && (
+            <button className="primary" onClick={() => dispatch({ type: 'drawCharacterCard', pid, deck: 'fears' })}>
+              Draw your Fear
+            </button>
+          )}
+        </div>
       </div>
       <Tip>
         Your archetype starts upright. If its reversed meaning suits your character better, turn it round. If an Object would help your story, you can draw one from the
@@ -152,7 +173,7 @@ function Intro() {
         <span className="muted small">
           {s.stageIdx + 1} of {s.order.length}
         </span>
-        <button className="primary big-btn" onClick={() => dispatch({ type: 'nextIntro' })}>
+        <button className="primary big-btn" disabled={!(ch && want && fear)} onClick={() => dispatch({ type: 'nextIntro' })}>
           {next ? `Next: ${s.players[next]?.name}'s character →` : 'Next: the Villain →'}
         </button>
       </div>
