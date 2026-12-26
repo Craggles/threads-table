@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { BrushDefs } from './components/Brush'
 import { CardFace, ThreadCard } from './components/CardFace'
-import { Centered, Room } from './components/Room'
+import { Centered, Notice, Room } from './components/Room'
 import { loadLibrary, type CardLibrary } from './game/cards'
 import { createRoom } from './sync'
 
@@ -26,12 +26,12 @@ export function App() {
 
   if (err)
     return (
-      <Centered>
+      <Notice>
         <p>Couldn't load the cards: {err}</p>
         <p className="muted">If you've just edited cards.json, check it's still valid JSON (a missing comma is the usual culprit).</p>
-      </Centered>
+      </Notice>
     )
-  if (!lib) return <Centered>Shuffling…</Centered>
+  if (!lib) return <Notice>Shuffling…</Notice>
 
   const m = hash.match(/^#\/r\/([a-z0-9]+)/i)
   return (
@@ -45,6 +45,7 @@ export function App() {
 function Home({ lib }: { lib: CardLibrary }) {
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState<string | null>(null)
+  const [joining, setJoining] = useState(false)
   const [code, setCode] = useState('')
   const create = async () => {
     setBusy(true)
@@ -57,25 +58,42 @@ function Home({ lib }: { lib: CardLibrary }) {
       setBusy(false)
     }
   }
+  // Accept a pasted room link as well as a bare code.
+  const room = (code.match(/#\/r\/([a-z0-9]+)/i)?.[1] ?? code).trim()
+  const join = () => {
+    if (room) location.hash = `#/r/${room}`
+  }
   return (
     <Centered>
       <h1 className="title">Threads</h1>
-      <p className="subtitle">A play-test table for the storytelling card game</p>
-      <div className="join-box">
-        <button className="primary big" onClick={create} disabled={busy}>
-          {busy ? 'Setting the table…' : 'Create a room'}
-        </button>
-        <p className="muted small">You'll get a link to share with the others.</p>
-        <div className="or">or join with a room code</div>
-        <div className="row">
-          <input placeholder="Room code" value={code} onChange={(e) => setCode(e.target.value.trim())} onKeyDown={(e) => e.key === 'Enter' && code && (location.hash = `#/r/${code}`)} />
-          <button onClick={() => code && (location.hash = `#/r/${code}`)} disabled={!code}>
-            Join
+      {joining ? (
+        <form
+          className="start-box"
+          onSubmit={(e) => {
+            e.preventDefault()
+            join()
+          }}
+          onKeyDown={(e) => e.key === 'Escape' && setJoining(false)}
+        >
+          <input placeholder="Room code" aria-label="Room code or link" value={code} autoFocus onChange={(e) => setCode(e.target.value)} />
+          <button type="submit" className="primary big" disabled={!room}>
+            Join game
           </button>
+          <button type="button" className="big" onClick={() => setJoining(false)}>
+            Back
+          </button>
+        </form>
+      ) : (
+        <div className="start-box">
+          <button className="primary big" onClick={create} disabled={busy}>
+            {busy ? 'Setting up…' : 'New game'}
+          </button>
+          <button className="big" onClick={() => setJoining(true)} disabled={busy}>
+            Join game
+          </button>
+          {err && <p className="warn">{err}</p>}
         </div>
-        {err && <p className="warn">{err}</p>}
-      </div>
-      <p className="muted small">Cards v{lib.version}</p>
+      )}
     </Centered>
   )
 }

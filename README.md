@@ -7,7 +7,7 @@ A shared online table for play-testing the Threads storytelling card game with 2
 
 ## Playing
 
-1. Open the site and click **Create a room**.
+1. Open the site and click **New game**.
 2. Click **Copy room link** (top left) and send it to the others. They open it, type a name and pick a colour.
 3. **Setup is guided.** Full-screen steps walk everyone through it together: characters (each player introduces theirs), the Villain and the Thing, opening Threads, then the Scenes. Then the table appears and you place the first Threads.
 4. **During play,** the bar under the top bar always says what phase you're in, whose go it is and what to do next. Anyone can press its buttons, and you can always do things by hand instead. **Hide tips** keeps just the essentials.

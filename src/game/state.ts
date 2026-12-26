@@ -83,5 +83,7 @@ export type Step =
   | 'opened'
 
 export const PLAYER_COLORS = ['#E4572E', '#2E86AB', '#7FB800', '#B07BAC', '#F2A541', '#17BEBB', '#D7263D', '#8D6A9F']
+/** A player colour lightened enough to read as text on the dark teal. */
+export const nameColor = (c: string | undefined) => (c ? `color-mix(in srgb, ${c} 55%, #fff)` : undefined)
 export const MAX_PLAYERS = 6
 export const LOG_CAP = 300

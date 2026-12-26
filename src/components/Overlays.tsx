@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { cardName, scores } from '../game/reducer'
+import { nameColor } from '../game/state'
 import { CardFace } from './CardFace'
 import { useGame } from './GameContext'
 
@@ -58,7 +59,7 @@ export function EndGame() {
         <div className="votes">
           {s.order.map((voter) => (
             <div key={voter} className={`vote-row${voter === me ? ' me' : ''}`}>
-              <span style={{ color: s.players[voter]?.color }}>{s.players[voter]?.name}</span>
+              <span style={{ color: nameColor(s.players[voter]?.color) }}>{s.players[voter]?.name}</span>
               {voter === me || s.votesRevealed ? (
                 <select value={s.votes[voter] ?? ''} onChange={(e) => dispatch({ type: 'vote', voter, for: e.target.value || null })}>
                   <option value="">— choose —</option>
@@ -96,7 +97,7 @@ export function EndGame() {
           <tbody>
             {rows.map((r) => (
               <tr key={r.pid}>
-                <td style={{ color: r.color }}>{r.name}</td>
+                <td style={{ color: nameColor(r.color) }}>{r.name}</td>
                 <td>{r.threads}</td>
                 {s.votesRevealed && <td>{r.votes}</td>}
                 {s.votesRevealed && <td>{r.bonus ? '+3' : ''}</td>}

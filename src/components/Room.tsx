@@ -3,6 +3,7 @@ import type { CardLibrary } from '../game/cards'
 import type { Action } from '../game/reducer'
 import { MAX_PLAYERS, PLAYER_COLORS, type GameState } from '../game/state'
 import { RoomSync, getMyPid, makeId, setMyPid } from '../sync'
+import { BrushLine } from './Brush'
 import { Game } from './Game'
 
 export function Room({ roomId, lib }: { roomId: string; lib: CardLibrary }) {
@@ -26,20 +27,20 @@ export function Room({ roomId, lib }: { roomId: string; lib: CardLibrary }) {
     setMe(null)
   }, [roomId])
 
-  if (snap.status === 'loading') return <Centered>Opening the table…</Centered>
+  if (snap.status === 'loading') return <Notice>Opening the table…</Notice>
   if (snap.status === 'missing')
     return (
-      <Centered>
+      <Notice>
         <p>There's no room called “{roomId}”. It may have been mistyped.</p>
         <a href="#/">Back to the start</a>
-      </Centered>
+      </Notice>
     )
   if (snap.status === 'error' || !snap.state)
     return (
-      <Centered>
+      <Notice>
         <p>Couldn't reach the server: {snap.error}</p>
         <p className="muted">If nobody has played for a week, the free Supabase project may be paused. See the README for how to wake it up.</p>
-      </Centered>
+      </Notice>
     )
 
   if (!joined) {
@@ -83,8 +84,7 @@ function Join({ s, onJoin }: { s: GameState; onJoin: (pid: string, player?: { id
   return (
     <Centered>
       <h1 className="title">Threads</h1>
-      <div className="join-box">
-        <h2>Join the table</h2>
+      <div className="start-box join">
         {full ? (
           <p className="warn">The table already has {MAX_PLAYERS} players. You can still join, but it's built for up to {MAX_PLAYERS}.</p>
         ) : null}
@@ -113,5 +113,20 @@ function Join({ s, onJoin }: { s: GameState; onJoin: (pid: string, player?: { id
 }
 
 export function Centered({ children }: { children: React.ReactNode }) {
-  return <div className="centered">{children}</div>
+  return (
+    <div className="centered">
+      <BrushLine />
+      {children}
+    </div>
+  )
+}
+
+/** A full-screen message, on a solid panel so it stays readable over the painted line. */
+export function Notice({ children }: { children: React.ReactNode }) {
+  return (
+    <Centered>
+      <h1 className="title">Threads</h1>
+      <div className="notice">{children}</div>
+    </Centered>
+  )
 }

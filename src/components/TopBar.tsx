@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { activePlayer, blockingThreads } from '../game/reducer'
+import { nameColor } from '../game/state'
 import { useGame } from './GameContext'
 
 export function TopBar() {
@@ -112,7 +113,7 @@ export function BottomBar() {
       <div className="last-action">
         {last && (
           <>
-            {p && <b style={{ color: p.color }}>{p.name} </b>}
+            {p && <b style={{ color: nameColor(p.color) }}>{p.name} </b>}
             {last.text}
           </>
         )}
@@ -143,7 +144,7 @@ export function History() {
           return (
             <div key={s.log.length - i} className={`log-entry${e.kind === 'undo' ? ' undo' : ''}`}>
               <span className="log-time">{new Date(e.t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
-              {p && <b style={{ color: p.color }}>{p.name} </b>}
+              {p && <b style={{ color: nameColor(p.color) }}>{p.name} </b>}
               {e.text}
             </div>
           )

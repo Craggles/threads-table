@@ -12,7 +12,8 @@ import {
   playerName,
   topInZone,
 } from '../game/reducer'
-import type { Step } from '../game/state'
+import { nameColor, type Step } from '../game/state'
+import { BrushLine } from './Brush'
 import { CardFace } from './CardFace'
 import { PromptPicker } from './ThreadEditor'
 import { useGame } from './GameContext'
@@ -41,6 +42,7 @@ export function Stage() {
   const n = STAGE_STEPS.indexOf(s.step) + 1
   return (
     <div className="stage-scrim">
+      <BrushLine />
       <div className="stage">
         <div className="stage-top">
           <span className="stage-progress">
@@ -131,7 +133,7 @@ function Intro() {
   return (
     <>
       <h1>
-        <span style={{ color: p?.color }}>{p?.name ?? 'Someone'}</span>'s character
+        <span style={{ color: nameColor(p?.color) }}>{p?.name ?? 'Someone'}</span>'s character
       </h1>
       <p className="stage-lead">
         {p?.name}, draw your three cards, then introduce your character to the table. Make the cards fit together: who are they, what do they want, and what are they afraid of?

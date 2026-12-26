@@ -2,6 +2,7 @@
 // (Inline SVG rather than CSS masks: masks with complex SVGs don't render in some Safari versions.)
 import type { CSSProperties } from 'react'
 import bandSvg from '../assets/brush-band.svg?raw'
+import lineUrl from '../assets/brush-line.svg'
 import threadSvg from '../assets/brush-thread.svg?raw'
 
 function parse(svg: string) {
@@ -31,4 +32,9 @@ export function Brush({ kind, color, className, style }: { kind: 'band' | 'threa
       <use href={`#brush-${kind}`} width="100%" height="100%" />
     </svg>
   )
+}
+
+/** The long painted line that crosses the log-in and setup screens. Sits behind its container's content. */
+export function BrushLine() {
+  return <img className="brush-line" src={lineUrl} alt="" />
 }
