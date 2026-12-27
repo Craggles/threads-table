@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react'
-import { activePlayer } from '../game/reducer'
+import { characterName } from '../game/reducer'
 import { cardActions, type MenuItem } from './cardActions'
 import { useGame } from './GameContext'
 
@@ -28,6 +28,9 @@ export function Menus() {
     title = g.s.cards[m.id]?.faceUp ? (g.lib.cards[m.id]?.name ?? '') : 'Face-down card'
   } else if (m.kind === 'pile') {
     ;({ items, title } = pileItems(g, m.pile))
+  } else if (m.kind === 'npc') {
+    title = characterName(g.s, g.lib, `npc:${m.id}`)
+    items = [{ label: 'Remove from the story', danger: true, run: () => g.dispatch({ type: 'removeNpc', id: m.id }) }]
   } else {
     ;({ items, title } = playerItems(g, m.pid))
   }
@@ -96,22 +99,16 @@ function pileItems(g: ReturnType<typeof useGame>, pile: string) {
   const { s, lib, dispatch, setUi, me } = g
   const deck = lib.decks[pile]
   const n = s.piles[pile]?.length ?? 0
-  const title = `${pile === 'scenePile' ? 'Scenes left' : pile === 'discard' ? 'Discard pile' : deck?.label} (${n})`
-  const active = activePlayer(s)
-  const items: MenuItem[] = []
-  const after = () => setUi({ drawerOpen: false })
-  if (n) {
-    items.push({ label: 'Draw into the story (under Current)', run: () => (dispatch({ type: 'draw', pile, to: { t: 'table' } }), after()) })
-    items.push({ label: 'Draw to my character', run: () => (dispatch({ type: 'draw', pile, to: { t: 'player', pid: me } }), after()) })
-    if (active && active !== me) items.push({ label: `Draw to ${s.players[active]?.name}'s character`, run: () => (dispatch({ type: 'draw', pile, to: { t: 'player', pid: active } }), after()) })
-    items.push({ label: 'Draw and tuck under a card…', run: () => setUi({ pick: { kind: 'drawUnder', pile }, drawerOpen: false }) })
-    if (deck?.reversible) items.push({ label: 'Draw as it falls (random way up)', run: () => (dispatch({ type: 'draw', pile, to: { t: 'table' }, fall: true }), after()) })
-    items.push({ label: 'Draw face down', run: () => (dispatch({ type: 'draw', pile, to: { t: 'table' }, faceDown: true }), after()) })
-    items.push({ label: 'Take a specific card…', run: () => setUi({ dialog: { kind: 'pickCard', pile }, drawerOpen: false }) })
-    items.push({ label: 'Shuffle', run: () => dispatch({ type: 'shuffle', pile }) })
-  } else {
-    items.push({ label: 'This pile is empty' })
-  }
+  const title = `${deck?.label} (${n})`
+  if (!n) return { items: [{ label: 'This deck is empty' }], title }
+  const after = () => setUi({ drawerOpen: false, revealDocked: null })
+  const items: MenuItem[] = [
+    { label: 'Draw a card', run: () => (dispatch({ type: 'reveal', pile }), after()) },
+    { label: 'Draw into the Current Scene', run: () => (dispatch({ type: 'draw', pile, to: { t: 'table' } }), after()) },
+    { label: 'Draw to my character', run: () => (dispatch({ type: 'draw', pile, to: { t: 'zone', zone: `player:${me}`, x: 0, y: 0 } }), after()) },
+    { label: 'Choose a card…', run: () => setUi({ dialog: { kind: 'pickCard', pile }, drawerOpen: false }) },
+    { label: 'Shuffle', run: () => dispatch({ type: 'shuffle', pile }) },
+  ]
   return { items, title }
 }
 
@@ -132,6 +129,6 @@ function playerItems(g: ReturnType<typeof useGame>, pid: string) {
     { label: 'Move later in the order', run: () => move(1) },
   ]
   if (pid === me) items.push({ label: 'Change my name or colour', run: () => setUi({ dialog: { kind: 'profile' } }) })
-  items.push({ label: `Remove ${p?.name} from the table`, danger: true, run: () => confirm(`Remove ${p?.name}? Their cards move to the table.`) && dispatch({ type: 'removePlayer', id: pid }) })
+  items.push({ label: `Remove ${p?.name} from the table`, danger: true, run: () => confirm(`Remove ${p?.name}? Their character stays as an NPC.`) && dispatch({ type: 'removePlayer', id: pid }) })
   return { items, title: p?.name ?? '' }
 }

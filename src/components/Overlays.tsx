@@ -1,30 +1,7 @@
 import { useState } from 'react'
 import { cardName, scores } from '../game/reducer'
 import { nameColor } from '../game/state'
-import { CardFace } from './CardFace'
 import { useGame } from './GameContext'
-
-export function Spotlight() {
-  const { s, lib, dispatch } = useGame()
-  if (!s.spotlight) return null
-  const c = s.cards[s.spotlight.card]
-  if (!c) return null
-  const by = s.spotlight.by ? s.players[s.spotlight.by]?.name : 'Someone'
-  return (
-    <div className="modal-scrim spotlight">
-      <div className="spotlight-box">
-        <div className="spotlight-title">{by} is stuck: Out of the Blue!</div>
-        <CardFace lib={lib} cardId={c.id} deck={c.deck} faceUp reversed={c.reversed} width={280} />
-        <div className="modal-actions center">
-          <button className="primary" onClick={() => dispatch({ type: 'stuckUse' })}>
-            Use it (put it on the table)
-          </button>
-          <button onClick={() => dispatch({ type: 'stuckBury' })}>Bury it (bottom of the deck, end turn)</button>
-        </div>
-      </div>
-    </div>
-  )
-}
 
 export function EndGame() {
   const { s, lib, dispatch, me } = useGame()
@@ -50,12 +27,12 @@ export function EndGame() {
         </div>
         <p className={open.length ? 'warn' : 'good'}>
           {open.length
-            ? `${open.length} Thread${open.length > 1 ? 's are' : ' is'} still open (${open.map((t) => cardName(lib, t.card)).join(', ')}). Everyone wins only if every Thread is closed.`
+            ? `${open.length} Thread${open.length > 1 ? 's are' : ' is'} still open (${[...new Set(open.map((t) => cardName(lib, t.card)))].join(', ')}). Everyone wins only if every Thread is closed.`
             : 'Every Thread is closed. Everyone wins!'}
         </p>
 
-        <h3>Favourite bridge</h3>
-        <p className="muted small">Each player votes for their favourite bridge made by someone else. The winner gets +3 (ties all get +3).</p>
+        <h3>Favourite moment</h3>
+        <p className="muted small">Each player votes for their favourite moment from someone else. The winner gets +3 (ties all get +3).</p>
         <div className="votes">
           {s.order.map((voter) => (
             <div key={voter} className={`vote-row${voter === me ? ' me' : ''}`}>

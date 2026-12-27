@@ -8,22 +8,27 @@ A shared online table for play-testing the Threads storytelling card game with 2
 ## Playing
 
 1. Open the site and click **New game**.
-2. Click **Copy room link** (top left) and send it to the others. They open it, type a name and pick a colour.
-3. **Setup is guided.** Full-screen steps walk everyone through it together: characters (each player introduces theirs), the Villain and the Thing, opening Threads, then the Scenes. Then the table appears and you place the first Threads.
-4. **During play,** the bar under the top bar always says what phase you're in, whose go it is and what to do next. Anyone can press its buttons, and you can always do things by hand instead. **Hide tips** keeps just the essentials.
+2. Open the **☰** menu, choose **Copy room link** and send it to the others. They open it, type a name and pick a colour.
+3. **Setup is guided.** Full-screen steps walk everyone through it together: characters (draw an archetype, choose upright or inverted, then a Want, a Fear and a name), the Villain and the Stakes, the first Thread, then the Scenes.
+4. **Every Scene has the same steps,** shown beside the Current Scene with a button to the next one:
+   - **Set the scene:** one player describes it, with help from anyone and the Sparks deck.
+   - **Add Threads:** everyone attaches open questions to any card. Click a card to add one.
+   - **Close Threads:** describe what happens. When it answers a Thread, click the Thread to close it.
+   - **Next Scene:** the next player's turn. The app never stops you moving on; the players decide.
 
 The table:
 
-- **The story** runs left to right, with one column per Scene. **Current** and **Coming up** are labelled. Cards brought in during a Scene (an Out of the Blue card, or an Item nobody's holding) go in the column under that Scene. The Outcome sits at the far end.
-- **Your character** sits in your area, with its Want, Fear and any Items you hold tucked underneath.
-- **The decks you use during play** (Items, Out of the Blue, Threads) are on the right. **More decks…** opens the rest.
+- **The story** runs along the top, with a column of spaces under each Scene. Middles and the Ending stay face down until you reach them.
+- **Players' characters** are on the left. **The Villain and other NPCs** are on the right, under the Stakes. Hover over a character to spread out their cards; click a name to change it.
+- **The deck drawer** at the bottom of the screen holds every deck. Click a deck to draw: everyone sees the card, then you place it or discard it to the bottom of its deck.
+- **New NPCs** come from the Archetypes deck: draw one and choose **Make a new NPC**. Draw a Want or a Fear and place it on them to add more.
 
 Controls:
 
-- **Hover** over any card to see it enlarged. **Click** a card for everything you can do with it.
-- **Drag** cards off decks and around the table. Drop a card on a player's area to give it to their character. Drop it on a deck to put it back on top.
-- **Shortcuts** while hovering over a card: `F` flip · `R` reverse · `T` Thread · `B` bottom-edge Thread · `Space` big view · `⌘/Ctrl+Z` undo.
-- The bottom bar shows the last thing that happened, with **Undo** and the full **History**.
+- **Drag** cards between Scenes, characters and the Stakes, or straight off a deck. Drop a card on the drawer to discard it.
+- **Click** a card for everything you can do with it (right-click during Add Threads). **Hover** for a moment to see it enlarged.
+- **Shortcuts** while hovering over a card: `F` face down · `R` upright or inverted · `T` add a Thread · `Space` view large · `⌘/Ctrl+Z` undo.
+- The top bar shows the last thing that happened. Click it for the full **History** and **Undo**.
 
 Refreshing the page or coming back later puts you straight back at the table. If you're on a different computer, pick your name from the list on the join screen.
 

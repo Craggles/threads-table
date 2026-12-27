@@ -1,22 +1,20 @@
 import { createContext, useContext } from 'react'
 import type { CardLibrary } from '../game/cards'
 import type { Action } from '../game/reducer'
-import type { Edge, GameState } from '../game/state'
+import type { GameState } from '../game/state'
 
 export type Menu =
   | { kind: 'card'; id: string; x: number; y: number }
   | { kind: 'pile'; pile: string; x: number; y: number }
   | { kind: 'player'; pid: string; x: number; y: number }
+  | { kind: 'npc'; id: string; x: number; y: number }
 
 export type ThreadEdit =
-  | { mode: 'new'; card: string; edge: Edge; x: number; y: number }
+  | { mode: 'new'; card: string; x: number; y: number }
   | { mode: 'edit'; id: string; x: number; y: number }
-
-export type Pick = { kind: 'tuck'; card: string } | { kind: 'drawUnder'; pile: string; fall?: boolean } | { kind: 'thread' }
 
 export type Dialog =
   | { kind: 'close'; preselect: string[] }
-  | { kind: 'moveOnWarn' }
   | { kind: 'newGame' }
   | { kind: 'profile' }
   | { kind: 'help' }
@@ -27,7 +25,12 @@ export interface Ui {
   hover: string | null
   menu: Menu | null
   threadEdit: ThreadEdit | null
-  pick: Pick | null
+  /** Choosing which card to put a Thread on. */
+  pickThread: boolean
+  /** The card being given a place on the table. */
+  placing: string | null
+  /** The drawn card this browser has looked past. */
+  revealDocked: string | null
   dialog: Dialog | null
   drawerOpen: boolean
   historyOpen: boolean
@@ -35,7 +38,7 @@ export interface Ui {
   stageHidden: string | null
 }
 
-export const initialUi: Ui = { hover: null, menu: null, threadEdit: null, pick: null, dialog: null, drawerOpen: false, historyOpen: false, stageHidden: null }
+export const initialUi: Ui = { hover: null, menu: null, threadEdit: null, pickThread: false, placing: null, revealDocked: null, dialog: null, drawerOpen: false, historyOpen: false, stageHidden: null }
 
 export interface GameCtx {
   s: GameState
@@ -49,7 +52,7 @@ export interface GameCtx {
   ui: Ui
   setUi: (patch: Partial<Ui>) => void
   switchPlayer: () => void
-  /** Show the explanation lines in the guide (a per-browser preference). */
+  /** Show the explanation lines during setup (a per-browser preference). */
   explain: boolean
   setExplain: (v: boolean) => void
 }

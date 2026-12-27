@@ -1,23 +1,22 @@
 export type Loc =
   | { t: 'pile'; pile: string }
   | { t: 'zone'; zone: string; x: number; y: number }
-  | { t: 'tuck'; parent: string }
 
 export interface CardState {
   id: string
   deck: string
   faceUp: boolean
   reversed: boolean
+  /** Archetypes: upright or inverted has been settled, so the card shows only that side. */
+  chosen?: boolean
   loc: Loc
   z: number
 }
 
-export type Edge = 'top' | 'bottom'
-
 export interface Thread {
   id: string
   card: string
-  edge: Edge
+  /** The question. It decides which side of the card the Thread sticks out of. */
   word: string | null
   text: string
   openedBy: string | null
@@ -35,6 +34,14 @@ export interface Player {
   name: string
   color: string
   seat: number
+  /** The name of the character they play. */
+  charName?: string
+}
+
+export interface Npc {
+  id: string
+  name: string
+  seat: number
 }
 
 export interface LogEntry {
@@ -48,15 +55,19 @@ export interface GameState {
   schema: 1
   gameNo: number
   phase: 'setup' | 'play' | 'ended'
-  /** Where the guide is: a setup step or a turn step (see STEPS in guide.ts). */
+  /** Where the game is: a setup step, or a phase of the Current Scene. */
   step: Step
   /** During the character introductions: which player (index in order) is introducing. */
   stageIdx: number
-  /** Story column of the Current Scene. Coming up is the column after it. */
+  /** Story column of the Current Scene. */
   currentCol: number
   players: Record<string, Player>
+  npcs: Record<string, Npc>
+  villainName: string
   order: string[]
+  /** Who sets the Current Scene. */
   turnIndex: number
+  /** Scene number, from 1. */
   turn: number
   cards: Record<string, CardState>
   piles: Record<string, string[]>
@@ -64,25 +75,19 @@ export interface GameState {
   collected: ClosedThread[]
   z: number
   seq: number
+  /** A card just drawn, shown large to everyone until it's placed or put back. */
   spotlight: { card: string; by: string | null } | null
   votes: Record<string, string>
   votesRevealed: boolean
   log: LogEntry[]
 }
 
-export type Step =
-  | 'players'
-  | 'characters'
-  | 'villain'
-  | 'villainThreads'
-  | 'scenes'
-  | 'firstThreads'
-  | 'moveOn'
-  | 'problems'
-  | 'bridge'
-  | 'opened'
+export type SetupStep = 'players' | 'characters' | 'villain' | 'villainThreads' | 'scenes'
+export type PlayStep = 'setScene' | 'addThreads' | 'closeThreads'
+export type Step = SetupStep | PlayStep
 
-export const PLAYER_COLORS = ['#E4572E', '#2E86AB', '#7FB800', '#B07BAC', '#F2A541', '#17BEBB', '#D7263D', '#8D6A9F']
+// From the card palette: Wants, Archetypes, Objects, Sparks, Out of the Blue, Opening, Ending, Threads.
+export const PLAYER_COLORS = ['#5EBCAA', '#C293B7', '#F09DA3', '#F8E445', '#77C8D0', '#EBC07B', '#EC956B', '#D3DAF0']
 /** A player colour lightened enough to read as text on the dark teal. */
 export const nameColor = (c: string | undefined) => (c ? `color-mix(in srgb, ${c} 55%, #fff)` : undefined)
 export const MAX_PLAYERS = 6

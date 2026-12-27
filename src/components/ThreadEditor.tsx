@@ -1,6 +1,5 @@
 import { useState } from 'react'
-import { activePlayer, isCharacter } from '../game/reducer'
-import type { Edge } from '../game/state'
+import { threadsOn } from '../game/reducer'
 import { useGame } from './GameContext'
 import { usePlace } from './Menus'
 import { Brush } from './Brush'
@@ -9,7 +8,7 @@ export function ThreadEditor() {
   const { ui, setUi } = useGame()
   const te = ui.threadEdit
   if (!te) return null
-  const key = te.mode === 'new' ? `new-${te.card}-${te.edge}` : te.id
+  const key = te.mode === 'new' ? `new-${te.card}` : te.id
   return (
     <>
       <div className="menu-scrim" onPointerDown={() => setUi({ threadEdit: null })} />
@@ -25,19 +24,18 @@ function Editor() {
   const cardId = te.mode === 'new' ? te.card : existing?.card
   const [text, setText] = useState(existing?.text ?? '')
   const [word, setWord] = useState<string | null>(existing?.word ?? null)
-  const [edge, setEdge] = useState<Edge>(te.mode === 'new' ? te.edge : (existing?.edge ?? 'top'))
-  const [closer, setCloser] = useState(activePlayer(s) ?? me)
+  const [closer, setCloser] = useState(me)
   const { ref, pos } = usePlace(te.x, te.y)
   if (!cardId || (te.mode === 'edit' && !existing)) return null
-  const character = isCharacter(s, lib, cardId)
+  const used = threadsOn(s, cardId).flatMap((t) => (t.word && t.id !== existing?.id ? [t.word] : []))
   const done = () => setUi({ threadEdit: null })
 
   const place = (w: string | null) => {
-    dispatch({ type: 'placeThread', card: cardId, edge, word: w, text })
+    dispatch({ type: 'placeThread', card: cardId, word: w, text })
     done()
   }
   const save = () => {
-    if (existing) dispatch({ type: 'editThread', id: existing.id, word, text, edge })
+    if (existing) dispatch({ type: 'editThread', id: existing.id, word, text })
     done()
   }
 
@@ -47,7 +45,7 @@ function Editor() {
         {te.mode === 'new' ? 'New Thread on' : 'Thread on'} {lib.cards[cardId]?.name}
       </div>
       <div className="muted small">Which question? {te.mode === 'new' ? 'Click one to place it.' : ''}</div>
-      <PromptPicker value={word} onPick={(w) => (te.mode === 'new' ? place(w) : setWord(word === w ? null : w))} />
+      <PromptPicker value={word} used={used} onPick={(w) => (te.mode === 'new' ? place(w) : setWord(word === w ? null : w))} />
       <input
         autoFocus
         placeholder="Details, if you want them (optional)"
@@ -58,17 +56,6 @@ function Editor() {
           if (e.key === 'Enter') te.mode === 'new' ? place(word) : save()
         }}
       />
-      {(character || edge === 'bottom') && (
-        <div className="edge-row">
-          Edge:
-          <button className={edge === 'top' ? 'on' : ''} onClick={() => setEdge('top')}>
-            Top (blocks Current)
-          </button>
-          <button className={edge === 'bottom' ? 'on' : ''} onClick={() => setEdge('bottom')}>
-            Bottom (Coming up)
-          </button>
-        </div>
-      )}
       {te.mode === 'new' ? (
         <div className="popover-actions">
           <span />
@@ -95,11 +82,8 @@ function Editor() {
               Close Thread
             </button>
           </div>
-          {existing!.openedTurn === s.turn && s.phase === 'play' && (
-            <div className="warn small">This Thread was opened this turn. The rules say a Thread can't be closed in the same turn it was opened.</div>
-          )}
           <div className="muted small">
-            Opened by {existing!.openedBy ? s.players[existing!.openedBy]?.name : 'someone'} on turn {existing!.openedTurn}
+            Added by {existing!.openedBy ? s.players[existing!.openedBy]?.name : 'someone'} {existing!.openedTurn ? `in Scene ${existing!.openedTurn}` : 'during setup'}
           </div>
         </>
       )}
@@ -108,12 +92,12 @@ function Editor() {
 }
 
 /** The Thread card's eight prompts (both sides), to choose which question a Thread asks. */
-export function PromptPicker({ value, onPick }: { value: string | null; onPick: (prompt: string) => void }) {
+export function PromptPicker({ value, used = [], onPick }: { value: string | null; used?: string[]; onPick: (prompt: string) => void }) {
   const { lib } = useGame()
   return (
     <div className="prompt-grid">
       {lib.thread.prompts.map((p) => (
-        <button key={p} className={`prompt${value === p ? ' on' : ''}`} style={{ color: lib.thread.dark }} onClick={() => onPick(p)}>
+        <button key={p} className={`prompt${value === p ? ' on' : ''}`} style={{ color: lib.thread.dark }} disabled={used.includes(p)} title={used.includes(p) ? 'Already on this card' : undefined} onClick={() => onPick(p)}>
           <Brush kind="thread" className="stroke-bg" />
           <span>{p}</span>
         </button>

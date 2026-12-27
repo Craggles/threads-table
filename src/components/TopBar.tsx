@@ -1,16 +1,23 @@
-import { useState } from 'react'
-import { activePlayer, blockingThreads } from '../game/reducer'
+import { useEffect, useState } from 'react'
+import historyIcon from '../assets/icon-history.svg'
+import { activePlayer } from '../game/reducer'
 import { nameColor } from '../game/state'
 import { useGame } from './GameContext'
 
 export function TopBar() {
   const g = useGame()
-  const { s, lib, dispatch, setUi, online, me, explain, setExplain } = g
+  const { s, dispatch, setUi, ui, online, explain, setExplain } = g
   const [copied, setCopied] = useState(false)
   const [more, setMore] = useState(false)
-  const active = activePlayer(s)
-  const open = Object.keys(s.threads).length
-  const blocking = blockingThreads(s, lib).length
+  const active = s.phase === 'play' ? activePlayer(s) : null
+  const last = s.log[s.log.length - 1]
+
+  useEffect(() => {
+    if (!more) return
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setMore(false)
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [more])
 
   const copyLink = async () => {
     try {
@@ -35,106 +42,66 @@ export function TopBar() {
 
   return (
     <header className="topbar">
-      <div className="brand">
-        <span className="brand-name">Threads</span>
-        <button className="link-btn" onClick={copyLink} title="Copy the room link to share">
-          {copied ? 'Link copied' : 'Copy room link'}
-        </button>
-      </div>
-
-      <div className="turns">
+      <span className="brand-name">Threads</span>
+      <div className="pills">
         {s.order.map((pid) => {
           const p = s.players[pid]
           if (!p) return null
+          const closed = s.collected.filter((t) => t.closedBy === pid).length
+          const here = online.includes(pid)
           return (
             <button
               key={pid}
-              className={`chip${pid === active && s.phase === 'play' ? ' active' : ''}`}
+              className={`pill${pid === active ? ' is-active' : ''}${here ? '' : ' is-away'}`}
               style={{ ['--pc' as string]: p.color }}
               onClick={(e) => setUi({ menu: { kind: 'player', pid, x: e.clientX, y: e.clientY + 10 } })}
-              title={`${online.includes(pid) ? 'Online' : 'Offline'} · click for turn-order options`}
+              title={`${here ? 'Online' : 'Offline'} · ${closed} Thread${closed === 1 ? '' : 's'} closed`}
             >
-              <span className={`online-dot${online.includes(pid) ? ' on' : ''}`} />
               {p.name}
-              {pid === me && <span className="you">you</span>}
             </button>
           )
         })}
       </div>
-
-      <div className="counts">
-        <span title="Open Threads anywhere on the table">
-          Open Threads <b>{open}</b>
-        </span>
-        <span className={blocking ? 'blocking' : ''} title="Threads on the top edge of a character: these block the Current Scene">
-          Blocking <b>{blocking}</b>
-        </span>
-      </div>
-
-      <div className="actions">
-        <button onClick={() => setUi({ dialog: { kind: 'close', preselect: [] } })} disabled={!open}>
-          Close Threads
+      <button className="last-action" onClick={() => setUi({ historyOpen: !ui.historyOpen })} aria-expanded={ui.historyOpen} title="History and undo">
+        <span>{copied ? 'Room link copied' : last && `${(last.pid && s.players[last.pid]?.name) || ''} ${last.text}`}</span>
+        <img src={historyIcon} alt="History" />
+      </button>
+      <div className="more">
+        <button className="icon-btn" onClick={() => setMore(!more)} aria-label="Menu" aria-expanded={more}>
+          ☰
         </button>
-        <button onClick={() => dispatch({ type: 'endTurn' })} disabled={!s.order.length || s.phase !== 'play'}>
-          End turn
-        </button>
-        <div className="more">
-          <button className="icon-btn" onClick={() => setMore(!more)} title="More">
-            ☰
-          </button>
-          {more && (
-            <>
-              <div className="menu-scrim" onPointerDown={() => setMore(false)} />
-              <div className="more-menu">
-                {item('More decks…', () => setUi({ drawerOpen: true }))}
-                {item('Place a Thread…', () => setUi({ pick: { kind: 'thread' } }))}
-                {s.phase === 'play' && item('Move on (lay Current in the story)', () => setUi({ dialog: { kind: 'moveOnWarn' } }))}
-                {item(s.phase === 'ended' ? 'Back to the table' : 'End game & score', () => dispatch(s.phase === 'ended' ? { type: 'resumeGame' } : { type: 'endGame' }))}
-                {item(explain ? 'Hide tips' : 'Show tips', () => setExplain(!explain))}
-                {item('Change my name or colour', () => setUi({ dialog: { kind: 'profile' } }))}
-                {item('Switch player', () => g.switchPlayer())}
-                {item('How to use the table', () => setUi({ dialog: { kind: 'help' } }))}
-                {item('New game…', () => setUi({ dialog: { kind: 'newGame' } }), 'danger')}
-              </div>
-            </>
-          )}
-        </div>
+        {more && (
+          <>
+            <div className="menu-scrim" onPointerDown={() => setMore(false)} />
+            <div className="more-menu">
+              {item('Copy room link', () => void copyLink())}
+              {item('Close several Threads…', () => setUi({ dialog: { kind: 'close', preselect: [] } }))}
+              {item(s.phase === 'ended' ? 'Back to the table' : 'End game & score', () => dispatch(s.phase === 'ended' ? { type: 'resumeGame' } : { type: 'endGame' }))}
+              {item(explain ? 'Hide setup tips' : 'Show setup tips', () => setExplain(!explain))}
+              {item('Change my name or colour', () => setUi({ dialog: { kind: 'profile' } }))}
+              {item('Switch player', () => g.switchPlayer())}
+              {item('How to use the table', () => setUi({ dialog: { kind: 'help' } }))}
+              {item('New game…', () => setUi({ dialog: { kind: 'newGame' } }), 'danger')}
+            </div>
+          </>
+        )}
       </div>
     </header>
   )
 }
 
-export function BottomBar() {
-  const { s, undo, undoLabel, ui, setUi } = useGame()
-  const last = s.log[s.log.length - 1]
-  const p = last?.pid ? s.players[last.pid] : null
-  return (
-    <footer className="bottombar">
-      <div className="last-action">
-        {last && (
-          <>
-            {p && <b style={{ color: nameColor(p.color) }}>{p.name} </b>}
-            {last.text}
-          </>
-        )}
-      </div>
-      <button onClick={undo} disabled={!undoLabel} title={undoLabel ? `Undo: ${undoLabel}` : 'Nothing to undo'}>
-        ↶ Undo
-      </button>
-      <button onClick={() => setUi({ historyOpen: !ui.historyOpen })}>{ui.historyOpen ? 'Hide history' : 'History'}</button>
-    </footer>
-  )
-}
-
 export function History() {
-  const { s, ui, setUi } = useGame()
+  const { s, ui, setUi, undo, undoLabel } = useGame()
   if (!ui.historyOpen) return null
   const entries = s.log.slice().reverse()
   return (
     <aside className="history">
       <div className="history-head">
         <span>History</span>
-        <button className="icon-btn" onClick={() => setUi({ historyOpen: false })}>
+        <button onClick={undo} disabled={!undoLabel} title={undoLabel ? `Undo: ${undoLabel}` : 'Nothing to undo'}>
+          Undo
+        </button>
+        <button className="icon-btn" onClick={() => setUi({ historyOpen: false })} aria-label="Close history">
           ✕
         </button>
       </div>

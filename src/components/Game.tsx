@@ -1,15 +1,16 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { CardLibrary } from '../game/cards'
-import { isCharacter, type Action } from '../game/reducer'
+import type { Action } from '../game/reducer'
 import type { GameState } from '../game/state'
 import { Dialogs } from './Dialogs'
 import { Ctx, initialUi, type GameCtx, type Ui } from './GameContext'
-import { GuideBar, Stage } from './Guide'
+import { Stage } from './Guide'
 import { Menus } from './Menus'
-import { EndGame, Spotlight } from './Overlays'
+import { EndGame } from './Overlays'
+import { Reveal } from './Reveal'
 import { Table } from './Table'
 import { ThreadEditor } from './ThreadEditor'
-import { BottomBar, History, TopBar } from './TopBar'
+import { History, TopBar } from './TopBar'
 
 interface Props {
   s: GameState
@@ -50,19 +51,15 @@ export function Game(props: Props) {
     <Ctx.Provider value={g}>
       <div className="game">
         <TopBar />
-        <GuideBar />
-        <div className="main">
-          <div className="table-wrap">
-            <Table />
-          </div>
-          <History />
-        </div>
-        <BottomBar />
+        <main className="main">
+          <Table />
+        </main>
+        <History />
+        <Reveal />
         <Stage />
         <Menus />
         <ThreadEditor />
         <Dialogs />
-        <Spotlight />
         <EndGame />
       </div>
     </Ctx.Provider>
@@ -80,7 +77,7 @@ function useShortcuts(g: GameCtx) {
         return
       }
       if (e.key === 'Escape') {
-        g.setUi({ pick: null, menu: null, threadEdit: null, dialog: null, drawerOpen: false })
+        g.setUi({ pickThread: false, placing: null, menu: null, threadEdit: null, dialog: null, drawerOpen: false })
         return
       }
       if (e.metaKey || e.ctrlKey || e.altKey) return
@@ -96,13 +93,7 @@ function useShortcuts(g: GameCtx) {
           break
         case 't':
           e.preventDefault()
-          g.setUi({ threadEdit: { mode: 'new', card: id, edge: 'top', ...at } })
-          break
-        case 'b':
-          if (isCharacter(g.s, g.lib, id)) {
-            e.preventDefault()
-            g.setUi({ threadEdit: { mode: 'new', card: id, edge: 'bottom', ...at } })
-          }
+          g.setUi({ threadEdit: { mode: 'new', card: id, ...at } })
           break
         case ' ':
           e.preventDefault()

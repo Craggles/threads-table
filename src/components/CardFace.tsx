@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react'
 import { Brush } from './Brush'
+import type { CardState } from '../game/state'
 import { imageUrl, onMid, type CardDef, type CardLibrary, type DeckDef, type ThreadDef } from '../game/cards'
 
 // Cards are designed at BASE size and scaled, so the table, the hover view and the big view all match.
@@ -16,18 +17,23 @@ interface Props {
   deck: string
   faceUp: boolean
   reversed?: boolean
+  /** Archetypes: show only the chosen side, laid out like the Wants and Fears. */
+  single?: boolean
   width: number
   style?: CSSProperties
 }
 
-export function CardFace({ lib, cardId, deck, faceUp, reversed, width, style }: Props) {
+/** What CardFace needs to know about a card in the game. */
+export const cardProps = (c: CardState) => ({ cardId: c.id, deck: c.deck, faceUp: c.faceUp, reversed: c.reversed, single: c.chosen })
+
+export function CardFace({ lib, cardId, deck, faceUp, reversed, single, width, style }: Props) {
   const scale = width / BASE_W
   const def = lib.cards[cardId]
   return (
     <div className="card-box" style={{ width, height: BASE_H * scale, ...style }}>
       <div className="card-scale" style={{ transform: `scale(${scale})` }}>
-        <div className={`card-turn${reversed ? ' is-reversed' : ''}`}>
-          {faceUp && def ? <Front def={def} lib={lib} /> : <Back lib={lib} deck={deck} />}
+        <div className={`card-turn${reversed && !single ? ' is-reversed' : ''}`}>
+          {faceUp && def ? single ? <SingleArchetype def={def} d={lib.decks[def.deck]} reversed={!!reversed} /> : <Front def={def} lib={lib} /> : <Back lib={lib} deck={deck} />}
         </div>
       </div>
     </div>
@@ -170,6 +176,26 @@ function ArchetypeFront({ def, d }: { def: CardDef; d: DeckDef }) {
   )
 }
 
+/** An archetype once it's settled as upright or inverted. */
+function SingleArchetype({ def, d, reversed }: { def: CardDef; d: DeckDef; reversed: boolean }) {
+  const [prefix, name] = splitName(def.name)
+  const label = reversed ? invertedPrefix(prefix) : prefix
+  return (
+    <div className="card face" style={vars(d)}>
+      <div className="design">
+        <div className="front-content">
+          <Band h={126.22} color={d.mid} />
+          <div className="front-title">
+            {label && <p className="front-label">{label}</p>}
+            <p className="front-name large">{name}</p>
+          </div>
+          <p className="front-text">{reversed ? def.reversed : def.upright}</p>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 // ---------- the Thread card ----------
 
 function Stroke({ x, y, angle, flip }: { x: number; y: number; angle: number; flip?: boolean }) {
@@ -187,7 +213,7 @@ function Stroke({ x, y, angle, flip }: { x: number; y: number; angle: number; fl
 }
 
 /** One side of a Thread card: four prompts round the edges, the deck name in the middle. */
-export function ThreadCard({ thread, side = 0, width }: { thread: ThreadDef; side?: number; width: number }) {
+export function ThreadCard({ thread, side = 0, width, topText }: { thread: ThreadDef; side?: number; width: number; topText?: string }) {
   const [top, left, right, bottom] = thread.sides[side % thread.sides.length] ?? []
   const scale = width / BASE_W
   return (
@@ -209,7 +235,7 @@ export function ThreadCard({ thread, side = 0, width }: { thread: ThreadDef; sid
               </>
             )}
             <div className="thread-layout">
-              <p className="thread-prompt">{top}</p>
+              <p className="thread-prompt">{topText ?? top}</p>
               <div className="thread-middle">
                 <p className="thread-prompt side left">{left}</p>
                 <p className="back-label">{thread.label}</p>

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import type { CardLibrary } from '../game/cards'
-import type { Action } from '../game/reducer'
+import { normalize, type Action } from '../game/reducer'
 import { MAX_PLAYERS, PLAYER_COLORS, type GameState } from '../game/state'
 import { RoomSync, getMyPid, makeId, setMyPid } from '../sync'
 import { BrushLine } from './Brush'
@@ -13,9 +13,11 @@ export function Room({ roomId, lib }: { roomId: string; lib: CardLibrary }) {
     return () => sync.stop()
   }, [sync])
   const snap = useSyncExternalStore(sync.subscribe, sync.getSnapshot)
+  // Rooms saved by an earlier version are brought up to date before anything reads them.
+  const state = useMemo(() => snap.state && normalize(structuredClone(snap.state)), [snap.state])
   const [me, setMe] = useState<string | null>(() => getMyPid(roomId))
 
-  const joined = !!(me && snap.state?.players[me])
+  const joined = !!(me && state?.players[me])
   useEffect(() => {
     sync.setPresence(joined ? me : null)
   }, [sync, me, joined])
@@ -35,7 +37,7 @@ export function Room({ roomId, lib }: { roomId: string; lib: CardLibrary }) {
         <a href="#/">Back to the start</a>
       </Notice>
     )
-  if (snap.status === 'error' || !snap.state)
+  if (snap.status === 'error' || !state)
     return (
       <Notice>
         <p>Couldn't reach the server: {snap.error}</p>
@@ -46,7 +48,7 @@ export function Room({ roomId, lib }: { roomId: string; lib: CardLibrary }) {
   if (!joined) {
     return (
       <Join
-        s={snap.state}
+        s={state}
         onJoin={(pid, player) => {
           if (player) sync.dispatch({ type: 'join', player }, pid)
           setMyPid(roomId, pid)
@@ -58,7 +60,7 @@ export function Room({ roomId, lib }: { roomId: string; lib: CardLibrary }) {
 
   return (
     <>
-      <Game s={snap.state} lib={lib} me={me!} roomId={roomId} dispatch={dispatch} undo={undo} undoLabel={snap.undoLabel} online={snap.online} switchPlayer={switchPlayer} />
+      <Game s={state} lib={lib} me={me!} roomId={roomId} dispatch={dispatch} undo={undo} undoLabel={snap.undoLabel} online={snap.online} switchPlayer={switchPlayer} />
       {snap.error && (
         <div className="toast" onClick={() => sync.clearError()}>
           {snap.error} <span className="muted">(click to dismiss)</span>

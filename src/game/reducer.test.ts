@@ -1,20 +1,8 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { buildLibrary } from './cards'
-import {
-  apply,
-  blockingThreads,
-  cascadeOf,
-  characterOf,
-  childrenOf,
-  comingScene,
-  currentScene,
-  initialState,
-  sceneAt,
-  scores,
-  topInZone,
-  type Action,
-} from './reducer'
+import { tableLayout, threadSpots } from './layout'
+import { apply, cardOf, cascadeOf, characterCards, characterName, currentScene, initialState, normalize, sceneAt, scores, topInZone, type Action } from './reducer'
 import type { GameState } from './state'
 
 const lib = buildLibrary(JSON.parse(readFileSync(new URL('../../public/cards.json', import.meta.url), 'utf8')))
@@ -40,21 +28,20 @@ function withPlayers(n = 3) {
   return play(s, ids.map((id) => ({ type: 'join', player: { id, name: id.toUpperCase(), color: '#000' } }) as Action))
 }
 
+const CHAR = ['arcana', 'wants', 'fears'] as const
+const decksIn = (s: GameState, zone: string) => characterCards(s, zone).map((c) => c.deck)
+
 function fullSetup(n = 3, middles = 3) {
   return play(withPlayers(n), [
     { type: 'beginSetup' },
-    ...['a', 'b', 'c', 'd', 'e', 'f'].slice(0, n).flatMap((pid) => [
-      ...(['arcana', 'wants', 'fears'] as const).map((deck) => ({ type: 'drawCharacterCard', pid, deck }) as Action),
-      { type: 'nextIntro' } as Action,
-    ]),
+    ...['a', 'b', 'c', 'd', 'e', 'f'].slice(0, n).flatMap((pid) => [...CHAR.map((deck) => ({ type: 'drawCharacterCard', pid, deck }) as Action), { type: 'nextIntro' } as Action]),
     { type: 'villainCard' },
     { type: 'villainWant' },
+    { type: 'villainFear' },
     { type: 'drawThing' },
     { type: 'setStep', step: 'villainThreads' },
     { type: 'setStep', step: 'scenes' },
     { type: 'setupScenes', middles },
-    { type: 'setStep', step: 'firstThreads' },
-    { type: 'startPlay' },
   ])
 }
 
@@ -70,16 +57,14 @@ describe('library', () => {
 })
 
 describe('guided setup', () => {
-  it('each player draws an archetype, with their Want and Fear tucked under it', () => {
-    const draws = ['a', 'b', 'c'].flatMap((pid) => (['arcana', 'wants', 'fears'] as const).map((deck) => ({ type: 'drawCharacterCard', pid, deck }) as Action))
-    const s = play(withPlayers(3), [{ type: 'beginSetup' }, ...draws])
-    expect(s.step).toBe('characters')
-    for (const pid of ['a', 'b', 'c']) {
-      const ch = characterOf(s, lib, pid)!
-      expect(s.cards[ch].deck).toBe('arcana')
-      expect(s.cards[ch].reversed).toBe(false)
-      expect(childrenOf(s, ch).map((id) => s.cards[id].deck)).toEqual(['wants', 'fears'])
-    }
+  it('each player draws an archetype, Want and Fear once, and chooses which way up it is', () => {
+    const draws = CHAR.flatMap((deck) => [{ type: 'drawCharacterCard', pid: 'a', deck } as Action, { type: 'drawCharacterCard', pid: 'a', deck } as Action])
+    let s = play(withPlayers(2), [{ type: 'beginSetup' }, ...draws])
+    expect(decksIn(s, 'player:a')).toEqual(['arcana', 'wants', 'fears'])
+    const arc = cardOf(s, 'player:a', 'arcana')!
+    expect(arc.chosen).toBe(false)
+    s = play(s, [{ type: 'orient', card: arc.id, reversed: true }])
+    expect(s.cards[arc.id]).toMatchObject({ chosen: true, reversed: true })
   })
 
   it('steps through each introduction, then the Villain', () => {
@@ -89,88 +74,76 @@ describe('guided setup', () => {
     expect(s.step).toBe('villain')
   })
 
-  it('builds a correct starting table', () => {
+  it('builds a correct starting table, with everything but the Opening face down', () => {
     const s = fullSetup(3, 4)
-    const villain = topInZone(s, 'villain')!
-    expect(villain.deck).toBe('arcana')
-    expect(childrenOf(s, villain.id).map((id) => s.cards[id].deck)).toEqual(['wants'])
+    expect(decksIn(s, 'villain')).toEqual(['arcana', 'wants', 'fears'])
     const thing = topInZone(s, 'thing')!
-    expect(thing.deck).toBe('things')
     expect(Object.values(s.threads).filter((t) => t.card === thing.id)).toHaveLength(1)
-    expect(topInZone(s, 'outcome')!.deck).toBe('scenes_finale')
-    expect(currentScene(s)!.deck).toBe('scenes_opening')
-    expect(comingScene(s)!.deck).toBe('scenes_middle')
-    expect(s.piles.scenePile).toHaveLength(3)
-    expect(s.phase).toBe('play')
-    expect(s.step).toBe('moveOn')
-    expect(s.turn).toBe(1)
+    expect(topInZone(s, 'outcome')).toMatchObject({ deck: 'scenes_finale', faceUp: false })
+    expect(currentScene(s)).toMatchObject({ deck: 'scenes_opening', faceUp: true })
+    expect(s.piles.scenePile).toHaveLength(4)
+    expect(s).toMatchObject({ phase: 'play', step: 'setScene', turn: 1 })
   })
 
   it('villain orientation is random', () => {
     const results = new Set<boolean>()
-    for (let i = 1; i < 30; i++) {
-      const s = play(withPlayers(2), [{ type: 'villainCard' }], 'a', seeded(i * 7919))
-      results.add(topInZone(s, 'villain')!.reversed)
-    }
+    for (let i = 1; i < 30; i++) results.add(topInZone(play(withPlayers(2), [{ type: 'villainCard' }], 'a', seeded(i * 7919)), 'villain')!.reversed)
     expect(results.size).toBe(2)
+  })
+
+  it('names characters, falling back to the archetype', () => {
+    let s = fullSetup(2)
+    expect(characterName(s, lib, 'player:a')).toBe(lib.cards[cardOf(s, 'player:a', 'arcana')!.id].name)
+    s = play(s, [
+      { type: 'nameCharacter', zone: 'player:a', name: ' Fiq ' },
+      { type: 'nameCharacter', zone: 'villain', name: 'Krunk' },
+    ])
+    expect(characterName(s, lib, 'player:a')).toBe('Fiq')
+    expect(characterName(s, lib, 'villain')).toBe('Krunk')
   })
 })
 
 describe('threads', () => {
-  it('places, closes several at once, and records turn and opener', () => {
+  it('sit on the side their question is printed on, one of each per card, and close together', () => {
     let s = fullSetup()
-    const arc = characterOf(s, lib, 'a')!
+    const card = cardOf(s, 'player:a', 'wants')!.id
     s = play(
       s,
-      [
-        { type: 'placeThread', card: arc, edge: 'top', word: 'Why?', text: 'Why would he go?' },
-        { type: 'placeThread', card: arc, edge: 'bottom', word: 'How?', text: '' },
-      ],
+      ['Why would they?', 'Where did it come from?', 'What happens now?', 'What happens now?'].map((word) => ({ type: 'placeThread', card, word, text: '' }) as Action),
       'b',
     )
-    const ts = Object.values(s.threads).filter((t) => t.card === arc)
-    expect(ts).toHaveLength(2)
-    expect(ts[0].openedBy).toBe('b')
-    expect(ts[0].openedTurn).toBe(1)
-    expect(blockingThreads(s, lib)).toHaveLength(1)
-    s = play(s, [{ type: 'setStep', step: 'bridge' }, { type: 'closeThreads', ids: ts.map((t) => t.id), by: 'c' }])
-    expect(s.collected.filter((t) => t.closedBy === 'c')).toHaveLength(2)
-    expect(s.step).toBe('opened')
+    const spots = threadSpots(s, lib, card)
+    expect(spots.map((p) => [p.side, p.step])).toEqual([['top', 1], ['top', 2], ['bottom', 1]])
+    expect(spots[0].t).toMatchObject({ openedBy: 'b', openedTurn: 1 })
+    s = play(s, [{ type: 'closeThreads', ids: spots.map((p) => p.t.id), by: 'c' }])
+    expect(s.collected.filter((t) => t.closedBy === 'c')).toHaveLength(3)
   })
 
-  it('objects drawn to a player tuck under their character, without a Thread', () => {
+  it('never stop the party moving on', () => {
     let s = fullSetup()
-    s = play(s, [{ type: 'draw', pile: 'items_cups', to: { t: 'player', pid: 'a' } }])
-    const arc = characterOf(s, lib, 'a')!
-    const item = childrenOf(s, arc).find((id) => s.cards[id].deck === 'items_cups')!
-    expect(item).toBeTruthy()
-    expect(Object.values(s.threads).some((t) => t.card === item)).toBe(false)
+    s = play(s, [{ type: 'placeThread', card: cardOf(s, 'player:a', 'arcana')!.id, word: 'Why would they?', text: '' }, { type: 'nextScene' }])
+    expect(s.turn).toBe(2)
+    expect(Object.values(s.threads)).toHaveLength(2)
   })
 })
 
-describe('move on', () => {
-  it('moves Current along the story, slides bottom threads up and turns up a new Coming up', () => {
+describe('the story', () => {
+  it('turns up one Scene at a time and passes to the next player', () => {
     let s = fullSetup(2, 3)
-    const arc = characterOf(s, lib, 'a')!
     const first = currentScene(s)!.id
-    const com = comingScene(s)!.id
-    s = play(s, [{ type: 'placeThread', card: arc, edge: 'bottom', word: 'Why?', text: '' }, { type: 'moveOn' }])
+    s = play(s, [{ type: 'setStep', step: 'addThreads' }, { type: 'setStep', step: 'closeThreads' }, { type: 'nextScene' }])
     expect(sceneAt(s, 0)!.id).toBe(first)
-    expect(currentScene(s)!.id).toBe(com)
-    expect(comingScene(s)!.deck).toBe('scenes_middle')
-    expect(Object.values(s.threads).find((t) => t.card === arc)!.edge).toBe('top')
-    expect(s.step).toBe('problems')
+    expect(currentScene(s)).toMatchObject({ deck: 'scenes_middle', faceUp: true })
+    expect(s).toMatchObject({ step: 'setScene', turnIndex: 1, turn: 2 })
   })
 
-  it('brings in the Finale when the pile runs out, and completing it ends the game', () => {
+  it('turns up the Ending after the last Middle, and finishing it ends the game', () => {
     let s = fullSetup(2, 3)
     const fin = topInZone(s, 'outcome')!.id
-    s = play(s, [{ type: 'moveOn' }, { type: 'moveOn' }, { type: 'moveOn' }])
-    expect(comingScene(s)!.id).toBe(fin)
-    s = play(s, [{ type: 'moveOn' }])
-    expect(currentScene(s)!.id).toBe(fin)
+    s = play(s, [{ type: 'nextScene' }, { type: 'nextScene' }, { type: 'nextScene' }, { type: 'nextScene' }])
+    expect(currentScene(s)).toMatchObject({ id: fin, faceUp: true })
     expect(s.phase).toBe('play')
-    s = play(s, [{ type: 'moveOn' }])
+    s = play(s, [{ type: 'nextScene' }])
     expect(s.phase).toBe('ended')
   })
 })
@@ -180,36 +153,108 @@ describe('cards', () => {
     let s = fullSetup(2)
     s = play(s, [
       { type: 'draw', pile: 'items_wands', to: { t: 'table' } },
-      { type: 'draw', pile: 'items_swords', to: { t: 'table' } },
+      { type: 'draw', pile: 'items_swords', to: { t: 'zone', zone: 'story', x: 0, y: Infinity } },
     ])
-    expect(cascadeOf(s, s.currentCol).map((c) => c.deck)).toEqual(['items_wands', 'items_swords'])
+    expect(cascadeOf(s, 0).map((c) => c.deck)).toEqual(['items_wands', 'items_swords'])
   })
 
-  it('tucked cards follow their parent and are released when it goes back to its deck', () => {
+  it('a drawn card is shown to everyone until it is placed or discarded', () => {
     let s = fullSetup(2)
-    const villain = topInZone(s, 'villain')!.id
-    const want = childrenOf(s, villain)[0]
-    s = play(s, [{ type: 'move', card: villain, to: { t: 'zone', zone: 'story', x: 3, y: 1 } }])
-    expect(s.cards[want].loc).toEqual({ t: 'tuck', parent: villain })
-    s = play(s, [{ type: 'move', card: villain, to: { t: 'pile', pile: 'arcana', where: 'bottom' } }])
-    expect(s.piles.arcana[0]).toBe(villain)
-    expect(s.cards[want].loc.t).toBe('zone')
-  })
-
-  it('drawing Out of the Blue spotlights it; burying puts it on the bottom and ends the turn', () => {
-    let s = fullSetup(2)
-    s = play(s, [{ type: 'draw', pile: 'out_of_the_blue', to: { t: 'table' } }])
+    s = play(s, [{ type: 'reveal', pile: 'items_cups' }, { type: 'reveal', pile: 'sparks' }])
     const id = s.spotlight!.card
-    s = play(s, [{ type: 'stuckBury' }])
-    expect(s.piles.out_of_the_blue[0]).toBe(id)
-    expect(s.turn).toBe(2)
-    expect(s.step).toBe('moveOn')
+    expect(s.cards[id].deck).toBe('items_cups')
+    s = play(s, [{ type: 'move', card: id, to: { t: 'zone', zone: 'player:a', x: 0, y: 0 } }])
     expect(s.spotlight).toBeNull()
+    expect(decksIn(s, 'player:a')).toEqual(['arcana', 'wants', 'fears', 'items_cups'])
+    s = play(s, [{ type: 'reveal', pile: 'sparks' }])
+    s = play(s, [{ type: 'move', card: s.spotlight!.card, to: { t: 'pile', pile: 'sparks' } }])
+    expect(s.spotlight).toBeNull()
+    expect(s.piles.sparks).toHaveLength(40)
+  })
+
+  it('an archetype can become a new NPC, but other cards cannot', () => {
+    const to = { t: 'zone', zone: 'npc:new', x: 0, y: 0 } as const
+    let s = play(fullSetup(2), [{ type: 'reveal', pile: 'arcana' }])
+    const card = s.spotlight!.card
+    s = play(s, [{ type: 'move', card, to }, { type: 'draw', pile: 'wants', to }])
+    const id = Object.keys(s.npcs)[0]
+    expect(Object.keys(s.npcs)).toHaveLength(1)
+    expect(s.spotlight).toBeNull()
+    s = play(s, [{ type: 'draw', pile: 'fears', to: { ...to, zone: `npc:${id}` } }])
+    expect(decksIn(s, `npc:${id}`)).toEqual(['arcana', 'fears'])
+    s = play(s, [{ type: 'removeNpc', id }])
+    expect(s.piles.arcana[0]).toBe(card)
+  })
+
+  it('a discarded card goes to the bottom of its deck', () => {
+    let s = play(fullSetup(2), [{ type: 'reveal', pile: 'sparks' }])
+    const id = s.spotlight!.card
+    s = play(s, [{ type: 'move', card: id, to: { t: 'pile', pile: 'sparks' } }])
+    expect(s.piles.sparks[0]).toBe(id)
+    expect(s.piles.sparks.at(-1)).not.toBe(id)
+  })
+
+  it("a removed player's character stays as an NPC", () => {
+    const s = play(fullSetup(2), [{ type: 'removePlayer', id: 'b' }])
+    expect(decksIn(s, 'npc:b')).toEqual(['arcana', 'wants', 'fears'])
+  })
+})
+
+describe('layout', () => {
+  it('matches the design for the second Scene', () => {
+    const s = play(fullSetup(2, 3), [{ type: 'nextScene' }])
+    const l = tableLayout(s, lib)
+    expect(l.panel).toMatchObject({ w: 600, h: 292, y: 92 })
+    expect(l.boxes.map((b) => [b.zone, b.x, b.y, b.w])).toEqual([
+      ['player:a', 40, 840, 580],
+      ['player:b', 40, 1308, 580],
+      ['villain', 1300, 840, 580],
+    ])
+    const open = tableLayout(s, lib, { expanded: 'villain' }).boxes.find((b) => b.zone === 'villain')!
+    expect(open).toMatchObject({ x: 980, w: 900 })
+  })
+
+  it('stays on the table and gives every card in play a place, all the way to the Ending', () => {
+    let s = play(fullSetup(6, 5), [{ type: 'draw', pile: 'arcana', to: { t: 'zone', zone: 'npc:new', x: 0, y: 0 } }])
+    for (let i = 0; i < 6; i++) {
+      s = play(s, [{ type: 'draw', pile: 'items_cups', to: { t: 'table' } }, { type: 'draw', pile: 'items_wands', to: { t: 'table' } }])
+      const l = tableLayout(s, lib)
+      for (const c of Object.values(s.cards)) if (c.loc.t === 'zone') expect(l.cards[c.id]).toBeTruthy()
+      for (const p of Object.values(l.cards)) {
+        expect(p.x).toBeGreaterThanOrEqual(0)
+        expect(p.x + 180).toBeLessThanOrEqual(1920)
+        expect(p.y + 252).toBeLessThanOrEqual(l.height)
+      }
+      s = play(s, [{ type: 'nextScene' }])
+    }
+  })
+})
+
+describe('rooms from the previous version', () => {
+  it('untucks cards, maps old steps and keeps Threads', () => {
+    const s = fullSetup(2) as any
+    const arc = cardOf(s, 'player:a', 'arcana')!.id
+    const want = cardOf(s, 'player:a', 'wants')!.id
+    delete s.npcs
+    delete s.villainName
+    delete s.cards[arc].chosen
+    s.cards[want].loc = { t: 'tuck', parent: arc }
+    s.step = 'bridge'
+    s.spotlight = { card: arc, by: null }
+    const old = s.piles.sparks.pop()
+    s.piles.discard = [old]
+    s.cards[old].loc = { t: 'pile', pile: 'discard' }
+    const n = normalize(s)
+    expect(n.piles.sparks[0]).toBe(old)
+    expect(n.piles.discard).toBeUndefined()
+    expect(n.cards[want].loc).toMatchObject({ zone: 'player:a' })
+    expect(n.cards[arc].chosen).toBe(true)
+    expect(n).toMatchObject({ step: 'closeThreads', npcs: {}, spotlight: null })
   })
 })
 
 describe('scoring', () => {
-  it('gives +3 to the favourite bridge', () => {
+  it('gives +3 to the favourite moment', () => {
     let s = fullSetup(3)
     s = play(s, [
       { type: 'vote', voter: 'a', for: 'b' },
