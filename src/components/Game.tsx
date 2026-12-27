@@ -8,6 +8,7 @@ import { Stage } from './Guide'
 import { Menus } from './Menus'
 import { EndGame } from './Overlays'
 import { Reveal } from './Reveal'
+import { tell } from './Tell'
 import { Table } from './Table'
 import { ThreadEditor } from './ThreadEditor'
 import { History, TopBar } from './TopBar'
@@ -24,27 +25,10 @@ interface Props {
   switchPlayer: () => void
 }
 
-function readExplain() {
-  try {
-    return localStorage.getItem('threads.explain') !== 'off'
-  } catch {
-    return true
-  }
-}
-
 export function Game(props: Props) {
   const [ui, setUiState] = useState<Ui>(initialUi)
   const setUi = useCallback((patch: Partial<Ui>) => setUiState((u) => ({ ...u, ...patch })), [])
-  const [explain, setExplainState] = useState(readExplain)
-  const setExplain = useCallback((v: boolean) => {
-    setExplainState(v)
-    try {
-      localStorage.setItem('threads.explain', v ? 'on' : 'off')
-    } catch {
-      /* preference just won't be remembered */
-    }
-  }, [])
-  const g: GameCtx = useMemo(() => ({ ...props, ui, setUi, explain, setExplain }), [props, ui, setUi, explain, setExplain])
+  const g: GameCtx = useMemo(() => ({ ...props, ui, setUi }), [props, ui, setUi])
   useShortcuts(g)
 
   return (
@@ -73,7 +57,8 @@ function useShortcuts(g: GameCtx) {
       if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT')) return
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') {
         e.preventDefault()
-        g.undo()
+        if (g.undoLabel) g.undo()
+        else tell(document.querySelector('.last-action'), 'There’s nothing to undo yet.')
         return
       }
       if (e.key === 'Escape') {

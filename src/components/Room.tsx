@@ -1,10 +1,12 @@
-import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import type { CardLibrary } from '../game/cards'
 import { normalize, type Action } from '../game/reducer'
 import { MAX_PLAYERS, PLAYER_COLORS, type GameState } from '../game/state'
 import { RoomSync, getMyPid, makeId, setMyPid } from '../sync'
 import { BrushLine } from './Brush'
+import { ColorRow } from './ColorRow'
 import { Game } from './Game'
+import { tell } from './Tell'
 
 export function Room({ roomId, lib }: { roomId: string; lib: CardLibrary }) {
   const sync = useMemo(() => new RoomSync(roomId, lib), [roomId, lib])
@@ -73,13 +75,14 @@ export function Room({ roomId, lib }: { roomId: string; lib: CardLibrary }) {
 
 function Join({ s, onJoin }: { s: GameState; onJoin: (pid: string, player?: { id: string; name: string; color: string }) => void }) {
   const used = new Set(Object.values(s.players).map((p) => p.color))
+  const nameRef = useRef<HTMLInputElement>(null)
   const [name, setName] = useState('')
   const [color, setColor] = useState(PLAYER_COLORS.find((c) => !used.has(c)) ?? PLAYER_COLORS[0])
   const players = s.order.map((id) => s.players[id]).filter(Boolean)
   const full = players.length >= MAX_PLAYERS
   const submit = () => {
     const n = name.trim()
-    if (!n) return
+    if (!n) return tell(nameRef.current, 'What should we call you? Type your name first.')
     const pid = makeId(8)
     onJoin(pid, { id: pid, name: n, color })
   }
@@ -90,20 +93,18 @@ function Join({ s, onJoin }: { s: GameState; onJoin: (pid: string, player?: { id
         {full ? (
           <p className="warn">The table already has {MAX_PLAYERS} players. You can still join, but it's built for up to {MAX_PLAYERS}.</p>
         ) : null}
-        <input placeholder="Your name" value={name} maxLength={20} autoFocus onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && submit()} />
-        <div className="color-row">
-          {PLAYER_COLORS.map((c) => (
-            <button key={c} className={`swatch${c === color ? ' on' : ''}${used.has(c) ? ' used' : ''}`} style={{ background: c }} onClick={() => setColor(c)} aria-label={c} />
-          ))}
+        <div className="name-and-color">
+        <input ref={nameRef} placeholder="Player name" aria-label="Player name" value={name} maxLength={20} autoFocus onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && submit()} />
+        <ColorRow value={color} others={players} onPick={setColor} />
         </div>
-        <button className="primary big" onClick={submit} disabled={!name.trim()}>
+        <button className="primary big" onClick={submit}>
           Take a seat
         </button>
         {players.length > 0 && (
           <div className="rejoin">
-            <p className="muted">Already at the table on another computer? Pick your name:</p>
+            <p className="muted">Already at the table? Pick your name:</p>
             {players.map((p) => (
-              <button key={p.id} className="chip" style={{ ['--pc' as string]: p.color }} onClick={() => onJoin(p.id)}>
+              <button key={p.id} className="pill" style={{ ['--pc' as string]: p.color }} onClick={() => onJoin(p.id)}>
                 {p.name}
               </button>
             ))}

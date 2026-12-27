@@ -28,7 +28,7 @@ export function Drawer({ hot, dragging, scale, onPile, onThread }: Props) {
           className={`deck-stack${top ? '' : ' is-empty'}`}
           data-pile={key}
           style={{ ['--edge' as string]: top ? lib.decks[s.cards[top].deck]?.dark : undefined }}
-          onPointerDown={(e) => top && onPile(e, key)}
+          onPointerDown={(e) => onPile(e, key)}
           onContextMenu={(e) => {
             e.preventDefault()
             setUi({ menu: { kind: 'pile', pile: key, x: e.clientX, y: e.clientY } })

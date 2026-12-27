@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { characterName } from '../game/reducer'
-import { cardActions, type MenuItem } from './cardActions'
+import { cardActions, drawProblem, type MenuItem } from './cardActions'
+import { tell } from './Tell'
 import { useGame } from './GameContext'
 
 /** Keeps a fixed-position popup inside the window. */
@@ -27,7 +28,7 @@ export function Menus() {
     items = cardActions(g, m.id, { x: m.x, y: m.y })
     title = g.s.cards[m.id]?.faceUp ? (g.lib.cards[m.id]?.name ?? '') : 'Face-down card'
   } else if (m.kind === 'pile') {
-    ;({ items, title } = pileItems(g, m.pile))
+    ;({ items, title } = pileItems(g, m.pile, { x: m.x, y: m.y }))
   } else if (m.kind === 'npc') {
     title = characterName(g.s, g.lib, `npc:${m.id}`)
     items = [{ label: 'Remove from the story', danger: true, run: () => g.dispatch({ type: 'removeNpc', id: m.id }) }]
@@ -95,15 +96,16 @@ function MenuBox({ x, y, title, items, onDone }: { x: number; y: number; title: 
   )
 }
 
-function pileItems(g: ReturnType<typeof useGame>, pile: string) {
+function pileItems(g: ReturnType<typeof useGame>, pile: string, at: { x: number; y: number }) {
   const { s, lib, dispatch, setUi, me } = g
   const deck = lib.decks[pile]
   const n = s.piles[pile]?.length ?? 0
   const title = `${deck?.label} (${n})`
   if (!n) return { items: [{ label: 'This deck is empty' }], title }
+  const problem = drawProblem(g, pile)
   const after = () => setUi({ drawerOpen: false, revealDocked: null })
   const items: MenuItem[] = [
-    { label: 'Draw a card', run: () => (dispatch({ type: 'reveal', pile }), after()) },
+    { label: 'Draw a card', run: () => (problem ? tell(at, problem) : (dispatch({ type: 'reveal', pile }), after())) },
     { label: 'Draw into the Current Scene', run: () => (dispatch({ type: 'draw', pile, to: { t: 'table' } }), after()) },
     { label: 'Draw to my character', run: () => (dispatch({ type: 'draw', pile, to: { t: 'zone', zone: `player:${me}`, x: 0, y: 0 } }), after()) },
     { label: 'Choose a card…', run: () => setUi({ dialog: { kind: 'pickCard', pile }, drawerOpen: false }) },

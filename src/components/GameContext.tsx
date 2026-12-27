@@ -52,9 +52,6 @@ export interface GameCtx {
   ui: Ui
   setUi: (patch: Partial<Ui>) => void
   switchPlayer: () => void
-  /** Show the explanation lines during setup (a per-browser preference). */
-  explain: boolean
-  setExplain: (v: boolean) => void
 }
 
 export const Ctx = createContext<GameCtx | null>(null)

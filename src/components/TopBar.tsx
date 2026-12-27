@@ -2,11 +2,13 @@ import { useEffect, useState } from 'react'
 import historyIcon from '../assets/icon-history.svg'
 import { activePlayer } from '../game/reducer'
 import { nameColor } from '../game/state'
+import { stageKey } from './Guide'
+import { tell } from './Tell'
 import { useGame } from './GameContext'
 
 export function TopBar() {
   const g = useGame()
-  const { s, dispatch, setUi, ui, online, explain, setExplain } = g
+  const { s, dispatch, setUi, ui, online } = g
   const [copied, setCopied] = useState(false)
   const [more, setMore] = useState(false)
   const active = s.phase === 'play' ? activePlayer(s) : null
@@ -77,7 +79,8 @@ export function TopBar() {
               {item('Copy room link', () => void copyLink())}
               {item('Close several Threads…', () => setUi({ dialog: { kind: 'close', preselect: [] } }))}
               {item(s.phase === 'ended' ? 'Back to the table' : 'End game & score', () => dispatch(s.phase === 'ended' ? { type: 'resumeGame' } : { type: 'endGame' }))}
-              {item(explain ? 'Hide setup tips' : 'Show setup tips', () => setExplain(!explain))}
+              {s.phase === 'setup' && item('Shuffle turn order', () => dispatch({ type: 'randomiseOrder' }))}
+              {s.phase === 'setup' && item('Look at the table', () => setUi({ stageHidden: stageKey(s.step, s.stageIdx) }))}
               {item('Change my name or colour', () => setUi({ dialog: { kind: 'profile' } }))}
               {item('Switch player', () => g.switchPlayer())}
               {item('How to use the table', () => setUi({ dialog: { kind: 'help' } }))}
@@ -98,7 +101,7 @@ export function History() {
     <aside className="history">
       <div className="history-head">
         <span>History</span>
-        <button onClick={undo} disabled={!undoLabel} title={undoLabel ? `Undo: ${undoLabel}` : 'Nothing to undo'}>
+        <button onClick={(e) => (undoLabel ? undo() : tell(e.currentTarget, 'There’s nothing to undo yet.'))} title={undoLabel ? `Undo: ${undoLabel}` : 'Nothing to undo'}>
           Undo
         </button>
         <button className="icon-btn" onClick={() => setUi({ historyOpen: false })} aria-label="Close history">

@@ -26,13 +26,16 @@ export type Action =
   | { type: 'drawCharacterCard'; pid: string; deck: 'arcana' | 'wants' | 'fears' }
   | { type: 'orient'; card: string; reversed: boolean }
   | { type: 'nameCharacter'; zone: string; name: string }
+  | { type: 'finishCards'; zone: string }
+  | { type: 'redraw'; zone: string }
   | { type: 'nextIntro' }
+  | { type: 'prevIntro' }
   | { type: 'villainCard' }
   | { type: 'villainWant' }
   | { type: 'villainFear' }
   | { type: 'removeNpc'; id: string }
   | { type: 'drawThing' }
-  | { type: 'setupScenes'; middles: number }
+  | { type: 'setupScenes' }
   | { type: 'setStep'; step: Step }
   // cards
   | { type: 'draw'; pile: string; to: Dest; faceDown?: boolean; cardId?: string }
@@ -155,6 +158,14 @@ export function npcZones(s: GameState): string[] {
 }
 
 /** The character's own name, falling back to their archetype. */
+/** Whether a character has their archetype, Want and Fear (and, for the Villain, something at stake). */
+const hasCards = (s: GameState, zone: string) => ['arcana', 'wants', 'fears'].every((d) => cardOf(s, zone, d)) && (zone !== 'villain' || !!topInZone(s, 'thing'))
+/** Where a player is up to: still drawing, or naming their character. */
+const characterStep = (s: GameState): Step => {
+  const zone = `player:${s.order[s.stageIdx]}`
+  return hasCards(s, zone) && cardOf(s, zone, 'arcana')!.chosen ? 'naming' : 'characters'
+}
+
 export function characterName(s: GameState, lib: CardLibrary, zone: string): string {
   const given = zone === 'villain' ? s.villainName : zone.startsWith('player:') ? s.players[zone.slice(7)]?.charName : s.npcs[zone.slice(4)]?.name
   if (given) return given
@@ -196,7 +207,8 @@ export function normalize(s: GameState): GameState {
     s.phase = 'play'
     s.step = 'setScene'
     s.turn = Math.max(1, s.turn)
-  } else if (step === 'problems') s.step = 'addThreads'
+  } else if (step === 'villainThreads' || step === 'scenes') s.step = 'villain'
+  else if (step === 'problems') s.step = 'addThreads'
   else if (step === 'moveOn' || step === 'bridge' || step === 'opened') s.step = 'closeThreads'
   if (s.spotlight) {
     const loc = s.cards[s.spotlight.card]?.loc
@@ -422,6 +434,7 @@ function run(s: GameState, a: Action, ctx: RunCtx): string | null {
       }
       delete s.players[a.id]
       s.order = s.order.filter((x) => x !== a.id)
+      if (s.phase === 'setup' && s.stageIdx >= s.order.length) s.stageIdx = Math.max(0, s.order.length - 1)
       const ai = active ? s.order.indexOf(active) : -1
       s.turnIndex = ai >= 0 ? ai : s.order.length ? s.turnIndex % s.order.length : 0
       return `removed ${p.name} from the table`
@@ -453,8 +466,8 @@ function run(s: GameState, a: Action, ctx: RunCtx): string | null {
 
     // ----- guided setup -----
     case 'beginSetup': {
-      s.step = 'characters'
       s.stageIdx = 0
+      s.step = characterStep(s)
       return 'began setup'
     }
     case 'drawCharacterCard': {
@@ -467,10 +480,9 @@ function run(s: GameState, a: Action, ctx: RunCtx): string | null {
     }
     case 'orient': {
       const c = s.cards[a.card]
-      if (!c || (c.chosen && c.reversed === a.reversed)) return null
+      if (!c || c.reversed === a.reversed) return null
       c.reversed = a.reversed
-      c.chosen = true
-      return `chose ${cardName(lib, a.card)}, ${a.reversed ? 'inverted' : 'upright'}`
+      return `turned ${cardName(lib, a.card)} ${a.reversed ? 'inverted' : 'upright'}`
     }
     case 'nameCharacter': {
       const name = a.name.trim().slice(0, 20)
@@ -487,13 +499,38 @@ function run(s: GameState, a: Action, ctx: RunCtx): string | null {
       }
       return name ? `named ${old} ${name}` : `cleared ${old}'s name`
     }
+    case 'finishCards': {
+      if (!hasCards(s, a.zone)) return null
+      cardOf(s, a.zone, 'arcana')!.chosen = true
+      s.step = a.zone === 'villain' ? 'villainNaming' : 'naming'
+      return `finished drawing ${a.zone === 'villain' ? 'the Villain' : `${playerName(s, a.zone.slice(7))}'s character`}`
+    }
+    case 'redraw': {
+      const cards = [...characterCards(s, a.zone), ...(a.zone === 'villain' ? cardsInZone(s, 'thing') : [])]
+      if (!cards.length) return null
+      for (const c of cards) placeAt(s, c.id, { t: 'pile', pile: c.deck })
+      s.step = a.zone === 'villain' ? 'villain' : 'characters'
+      return `discarded ${a.zone === 'villain' ? "the Villain's" : `${playerName(s, a.zone.slice(7))}'s`} cards to draw again`
+    }
     case 'nextIntro': {
       if (s.stageIdx + 1 < s.order.length) {
         s.stageIdx += 1
-        return `moved on to ${playerName(s, s.order[s.stageIdx])}'s introduction`
+        s.step = characterStep(s)
+        return `passed to ${playerName(s, s.order[s.stageIdx])}`
       }
-      s.step = 'villain'
+      s.step = hasCards(s, 'villain') ? 'villainNaming' : 'villain'
       return 'moved on to the Villain'
+    }
+    case 'prevIntro': {
+      const fromVillain = s.step === 'villain' || s.step === 'villainNaming'
+      if (fromVillain) s.stageIdx = s.order.length - 1
+      else if (s.stageIdx > 0) s.stageIdx -= 1
+      else {
+        s.step = 'players'
+        return 'went back to the party'
+      }
+      s.step = characterStep(s)
+      return `went back to ${playerName(s, s.order[s.stageIdx])}`
     }
     case 'villainCard':
     case 'villainWant':
@@ -519,10 +556,11 @@ function run(s: GameState, a: Action, ctx: RunCtx): string | null {
       return `drew what's at stake: ${cardName(lib, id)}`
     }
     case 'setupScenes': {
-      // The Opening is face up. The Middles and the Ending stay face down until the story gets there.
+      // Everything starts face down. Turning over the Opening is the first move of the story.
       drawCard(s, ctx, 'scenes_finale', { t: 'zone', zone: 'outcome', x: 0, y: 0 }, { faceDown: true })
       const pile = (s.piles.scenePile ??= [])
-      const n = Math.max(1, Math.min(STORY_COLS - 2, a.middles))
+      // A Middle for every player, but at least 3, and no more than fit beside the Opening and the Ending.
+      const n = Math.min(STORY_COLS - 2, Math.max(3, s.order.length))
       for (let i = 0; i < n; i++) {
         const id = s.piles.scenes_middle?.pop()
         if (!id) break
@@ -530,11 +568,11 @@ function run(s: GameState, a: Action, ctx: RunCtx): string | null {
         pile.push(id)
       }
       s.currentCol = 0
-      const cur = drawCard(s, ctx, 'scenes_opening', { t: 'zone', zone: 'story', x: 0, y: 0 })
+      drawCard(s, ctx, 'scenes_opening', { t: 'zone', zone: 'story', x: 0, y: 0 }, { faceDown: true })
       s.phase = 'play'
-      s.step = 'setScene'
+      s.step = 'openStory'
       s.turn = 1
-      return `laid out ${n} Middles and started the story. ${playerName(s, activePlayer(s))} sets the first Scene: ${cur ? cardName(lib, cur) : '—'}`
+      return `laid out the Scenes, with ${n} Middles`
     }
     case 'setStep': {
       if (s.step === a.step) return null
@@ -542,9 +580,10 @@ function run(s: GameState, a: Action, ctx: RunCtx): string | null {
       const names: Record<Step, string> = {
         players: 'the start',
         characters: 'the characters',
+        naming: 'naming their character',
         villain: 'the Villain',
-        villainThreads: 'opening Threads',
-        scenes: 'the Scenes',
+        villainNaming: 'naming the Villain',
+        openStory: 'the Opening',
         setScene: 'setting the scene',
         addThreads: 'adding Threads',
         closeThreads: 'closing Threads',
@@ -587,6 +626,10 @@ function run(s: GameState, a: Action, ctx: RunCtx): string | null {
       const c = s.cards[a.card]
       if (!c) return null
       c.faceUp = !c.faceUp
+      if (s.step === 'openStory' && c.faceUp && currentScene(s)?.id === c.id) {
+        s.step = 'setScene'
+        return `turned over the Opening: ${cardName(lib, c.id)}. ${playerName(s, activePlayer(s))} sets the scene`
+      }
       return `flipped ${cardName(lib, a.card)} face ${c.faceUp ? 'up' : 'down'}`
     }
     case 'rotate': {

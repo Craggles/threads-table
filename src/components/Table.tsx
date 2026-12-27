@@ -4,11 +4,16 @@ import { NEW_NPC, cascadeOf, characterCards, characterName, isCharacterZone, sce
 import type { CardState } from '../game/state'
 import { CardFace, ThreadCard, cardProps } from './CardFace'
 import { Drawer } from './Drawer'
+import { drawProblem } from './cardActions'
+import { tell } from './Tell'
 import { useGame } from './GameContext'
 import { arrive, remember } from './motion'
 import { ScenePanel } from './ScenePanel'
 
 const HOVER_W = 270
+const FLAT = 'perspective(900px) rotateY(0deg)'
+const EDGE_ON = 'perspective(900px) rotateY(90deg)'
+const EDGE_BACK = 'perspective(900px) rotateY(-90deg)'
 
 type What = { kind: 'card'; id: string } | { kind: 'pile'; pile: string } | { kind: 'thread' }
 type Drag = What & { sx: number; sy: number; cx: number; cy: number; ox: number; oy: number; moved: boolean; target: Target | null }
@@ -151,6 +156,7 @@ export function Table() {
     setDrag(null)
     if (!d) return
     if (!d.moved) return click(d, e)
+    if (d.kind === 'pile' && !s.piles[d.pile]?.length) return tell({ x: e.clientX, y: e.clientY }, 'That deck is empty.')
     // Where it was let go, which isn't always where the last movement was.
     const t = targetAt({ ...d, cx: e.clientX, cy: e.clientY })
     if (!t) return
@@ -168,16 +174,19 @@ export function Table() {
   const click = (d: Drag, e: PointerEvent) => {
     const at = { x: e.clientX, y: e.clientY }
     if (d.kind === 'card') {
+      // The first click of the story turns over the Opening.
+      if (s.phase === 'play' && s.step === 'openStory' && sceneAt(s, s.currentCol)?.id === d.id) dispatch({ type: 'flip', card: d.id })
       // In the Threads phase a click goes straight to adding one; right-click still opens the menu.
-      if (ui.pickThread || (s.phase === 'play' && s.step === 'addThreads')) setUi({ pickThread: false, threadEdit: { mode: 'new', card: d.id, ...at } })
+      else if (ui.pickThread || (s.phase === 'play' && s.step === 'addThreads')) setUi({ pickThread: false, threadEdit: { mode: 'new', card: d.id, ...at } })
       else setUi({ menu: { kind: 'card', id: d.id, ...at } })
     } else if (d.kind === 'thread') setUi({ pickThread: true, drawerOpen: false })
     else reveal(d.pile)
   }
 
-  const reveal = (pile: string) => {
-    const top = s.piles[pile]?.at(-1)
-    if (!top) return
+  const reveal = (pile: string, from?: Element) => {
+    const problem = drawProblem(g, pile)
+    if (problem) return tell(from ?? document.querySelector(`[data-pile="${pile}"]`), problem)
+    const top = s.piles[pile].at(-1)!
     remember(top, document.querySelector(`[data-pile="${pile}"]`))
     dispatch({ type: 'reveal', pile })
     setUi({ drawerOpen: false, revealDocked: null })
@@ -242,7 +251,7 @@ export function Table() {
             {layout.boxes.map((b) => (
               <CharacterBox key={b.zone} box={b} hot={hot === b.zone} onHover={hoverBox} />
             ))}
-            <button className={`add-npc${hot === NEW_NPC ? ' is-hot' : ''}`} title="Draws from the Archetypes" style={{ transform: `translate(${layout.addNpc.x}px, ${layout.addNpc.y}px)`, width: layout.addNpc.w, height: layout.addNpc.h }} onClick={() => reveal('arcana')}>
+            <button className={`add-npc${hot === NEW_NPC ? ' is-hot' : ''}`} title="Draws from the Archetypes" style={{ transform: `translate(${layout.addNpc.x}px, ${layout.addNpc.y}px)`, width: layout.addNpc.w, height: layout.addNpc.h }} onClick={(e) => reveal('arcana', e.currentTarget)}>
               Draw an NPC
             </button>
             {layout.pile.map((p) => (
@@ -409,6 +418,21 @@ function TableCard({ card, spot, scale, dragging, hot, onDown, onEnter, onLeave 
   const inner = useRef<HTMLDivElement>(null)
   const first = useRef(scale)
   useLayoutEffect(() => arrive(card.id, inner.current, first.current), [card.id])
+  // Turning a card over: tip it edge-on, swap the side, and bring it back.
+  const face = useRef<HTMLDivElement>(null)
+  const [up, setUp] = useState(card.faceUp)
+  useEffect(() => {
+    if (up === card.faceUp) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return setUp(card.faceUp)
+    const turn = face.current!.animate([{ transform: FLAT }, { transform: EDGE_ON }], { duration: 240, easing: 'ease-in', fill: 'forwards' })
+    turn.onfinish = () => {
+      setUp(card.faceUp)
+      turn.cancel()
+      face.current?.animate([{ transform: EDGE_BACK }, { transform: FLAT }], { duration: 320, easing: 'ease-out' })
+    }
+    return () => turn.cancel()
+  }, [card.faceUp, up])
+  const waiting = s.phase === 'play' && s.step === 'openStory' && sceneAt(s, s.currentCol)?.id === card.id
   const threads = threadSpots(s, lib, card.id)
   const menu = useCallback((e: React.MouseEvent) => setUi({ menu: { kind: 'card', id: card.id, x: e.clientX, y: e.clientY } }), [setUi, card.id])
   return (
@@ -426,8 +450,8 @@ function TableCard({ card, spot, scale, dragging, hot, onDown, onEnter, onLeave 
             <ThreadCard thread={lib.thread} side={face} width={CARD_W} topText={known ? undefined : t.word || 'Open question'} />
           </div>
         ))}
-        <div className="tcard-face" onPointerDown={onDown} onPointerEnter={(e) => onEnter(e.currentTarget)} onPointerLeave={onLeave} onContextMenu={menu}>
-          <CardFace lib={lib} {...cardProps(card)} width={CARD_W} />
+        <div className={`tcard-face${waiting ? ' is-waiting' : ''}`} ref={face} onPointerDown={onDown} onPointerEnter={(e) => onEnter(e.currentTarget)} onPointerLeave={onLeave} onContextMenu={menu}>
+          <CardFace lib={lib} {...cardProps(card)} faceUp={up} width={CARD_W} />
         </div>
       </div>
     </div>

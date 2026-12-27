@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { cardName, scores } from '../game/reducer'
 import { nameColor } from '../game/state'
+import { StageScreen } from './Guide'
 import { useGame } from './GameContext'
 
 export function EndGame() {
@@ -17,14 +18,8 @@ export function EndGame() {
   const open = Object.values(s.threads)
   const allVoted = s.order.every((pid) => s.votes[pid])
   return (
-    <div className="modal-scrim">
-      <div className="modal wide endgame" onPointerDown={(e) => e.stopPropagation()}>
-        <div className="modal-head">
-          <h2>The story is complete</h2>
-          <button className="icon-btn" onClick={() => setHidden(true)} title="Hide to look at the table">
-            –
-          </button>
-        </div>
+    <StageScreen over="The end" title="The story is complete" id="end">
+      <section className="stage-panel is-scores">
         <p className={open.length ? 'warn' : 'good'}>
           {open.length
             ? `${open.length} Thread${open.length > 1 ? 's are' : ' is'} still open (${[...new Set(open.map((t) => cardName(lib, t.card)))].join(', ')}). Everyone wins only if every Thread is closed.`
@@ -85,14 +80,15 @@ export function EndGame() {
             ))}
           </tbody>
         </table>
-
-        <div className="modal-actions">
-          <button onClick={() => dispatch({ type: 'resumeGame' })}>Back to the table</button>
-          <button className="primary" onClick={() => dispatch({ type: 'newGame' })}>
-            New game
-          </button>
-        </div>
+      </section>
+      <div className="stage-actions">
+        <button className="large" onClick={() => setHidden(true)}>
+          Look at the table
+        </button>
+        <button className="primary large" onClick={() => dispatch({ type: 'newGame' })}>
+          New game
+        </button>
       </div>
-    </div>
+    </StageScreen>
   )
 }

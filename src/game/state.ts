@@ -82,12 +82,12 @@ export interface GameState {
   log: LogEntry[]
 }
 
-export type SetupStep = 'players' | 'characters' | 'villain' | 'villainThreads' | 'scenes'
-export type PlayStep = 'setScene' | 'addThreads' | 'closeThreads'
+export type SetupStep = 'players' | 'characters' | 'naming' | 'villain' | 'villainNaming'
+export type PlayStep = 'openStory' | 'setScene' | 'addThreads' | 'closeThreads'
 export type Step = SetupStep | PlayStep
 
 // From the card palette: Wants, Archetypes, Objects, Sparks, Out of the Blue, Opening, Ending, Threads.
-export const PLAYER_COLORS = ['#5EBCAA', '#C293B7', '#F09DA3', '#F8E445', '#77C8D0', '#EBC07B', '#EC956B', '#D3DAF0']
+export const PLAYER_COLORS = ['#5EBCAA', '#77C8D0', '#D3DAF0', '#C293B7', '#EBC07B', '#EC956B']
 /** A player colour lightened enough to read as text on the dark teal. */
 export const nameColor = (c: string | undefined) => (c ? `color-mix(in srgb, ${c} 55%, #fff)` : undefined)
 export const MAX_PLAYERS = 6

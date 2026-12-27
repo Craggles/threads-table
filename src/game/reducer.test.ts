@@ -31,18 +31,22 @@ function withPlayers(n = 3) {
 const CHAR = ['arcana', 'wants', 'fears'] as const
 const decksIn = (s: GameState, zone: string) => characterCards(s, zone).map((c) => c.deck)
 
-function fullSetup(n = 3, middles = 3) {
+/** Setup finished, with the Opening still face down. */
+function laidOut(n = 3) {
   return play(withPlayers(n), [
     { type: 'beginSetup' },
-    ...['a', 'b', 'c', 'd', 'e', 'f'].slice(0, n).flatMap((pid) => [...CHAR.map((deck) => ({ type: 'drawCharacterCard', pid, deck }) as Action), { type: 'nextIntro' } as Action]),
+    ...['a', 'b', 'c', 'd', 'e', 'f'].slice(0, n).flatMap((pid) => [...CHAR.map((deck) => ({ type: 'drawCharacterCard', pid, deck }) as Action), { type: 'finishCards', zone: `player:${pid}` } as Action, { type: 'nextIntro' } as Action]),
     { type: 'villainCard' },
     { type: 'villainWant' },
     { type: 'villainFear' },
     { type: 'drawThing' },
-    { type: 'setStep', step: 'villainThreads' },
-    { type: 'setStep', step: 'scenes' },
-    { type: 'setupScenes', middles },
+    { type: 'setupScenes' },
   ])
+}
+
+function fullSetup(n = 3) {
+  const s = laidOut(n)
+  return play(s, [{ type: 'flip', card: currentScene(s)!.id }])
 }
 
 describe('library', () => {
@@ -64,7 +68,10 @@ describe('guided setup', () => {
     const arc = cardOf(s, 'player:a', 'arcana')!
     expect(arc.chosen).toBe(false)
     s = play(s, [{ type: 'orient', card: arc.id, reversed: true }])
+    expect(s.cards[arc.id]).toMatchObject({ chosen: false, reversed: true })
+    s = play(s, [{ type: 'finishCards', zone: 'player:a' }])
     expect(s.cards[arc.id]).toMatchObject({ chosen: true, reversed: true })
+    expect(s.step).toBe('naming')
   })
 
   it('steps through each introduction, then the Villain', () => {
@@ -74,15 +81,49 @@ describe('guided setup', () => {
     expect(s.step).toBe('villain')
   })
 
-  it('builds a correct starting table, with everything but the Opening face down', () => {
-    const s = fullSetup(3, 4)
+  it('builds a correct starting table, with every Scene face down', () => {
+    const s = laidOut(3)
     expect(decksIn(s, 'villain')).toEqual(['arcana', 'wants', 'fears'])
     const thing = topInZone(s, 'thing')!
     expect(Object.values(s.threads).filter((t) => t.card === thing.id)).toHaveLength(1)
     expect(topInZone(s, 'outcome')).toMatchObject({ deck: 'scenes_finale', faceUp: false })
-    expect(currentScene(s)).toMatchObject({ deck: 'scenes_opening', faceUp: true })
-    expect(s.piles.scenePile).toHaveLength(4)
-    expect(s).toMatchObject({ phase: 'play', step: 'setScene', turn: 1 })
+    expect(currentScene(s)).toMatchObject({ deck: 'scenes_opening', faceUp: false })
+    expect(s).toMatchObject({ phase: 'play', step: 'openStory', turn: 1 })
+  })
+
+  it('lays out a Middle per player, from 3 up to the 5 that fit', () => {
+    expect([1, 2, 3, 4, 5, 6].map((n) => laidOut(n).piles.scenePile.length)).toEqual([3, 3, 3, 4, 5, 5])
+  })
+
+  it('starts the first Scene when the Opening is turned over', () => {
+    const s = laidOut(2)
+    const id = currentScene(s)!.id
+    expect(play(s, [{ type: 'flip', card: topInZone(s, 'outcome')!.id }]).step).toBe('openStory')
+    expect(play(s, [{ type: 'flip', card: id }])).toMatchObject({ step: 'setScene', turn: 1, cards: { [id]: { faceUp: true } } })
+  })
+
+  it('goes back and forth between players without losing anyone’s cards', () => {
+    const cards = (pid: string) => CHAR.map((deck) => ({ type: 'drawCharacterCard', pid, deck }) as Action)
+    let s = play(withPlayers(2), [{ type: 'beginSetup' }, { type: 'finishCards', zone: 'player:a' }])
+    expect(s.step).toBe('characters')
+    s = play(s, [...cards('a'), { type: 'finishCards', zone: 'player:a' }, { type: 'nextIntro' }])
+    expect(s).toMatchObject({ step: 'characters', stageIdx: 1 })
+    s = play(s, [{ type: 'prevIntro' }])
+    expect(s).toMatchObject({ step: 'naming', stageIdx: 0 })
+    expect(play(s, [{ type: 'prevIntro' }, { type: 'beginSetup' }])).toMatchObject({ step: 'naming', stageIdx: 0 })
+    const old = decksIn(s, 'player:a').length && characterCards(s, 'player:a').map((c) => c.id)
+    s = play(s, [{ type: 'redraw', zone: 'player:a' }])
+    expect(s.step).toBe('characters')
+    expect(characterCards(s, 'player:a')).toHaveLength(0)
+    expect(play(s, cards('a')).cards[(old as string[])[0]].loc.t).toBe('pile')
+  })
+
+  it('redrawing the Villain also redraws the Stakes and their Thread', () => {
+    let s = play(withPlayers(1), [{ type: 'villainCard' }, { type: 'villainWant' }, { type: 'villainFear' }, { type: 'drawThing' }, { type: 'finishCards', zone: 'villain' }])
+    expect(s.step).toBe('villainNaming')
+    s = play(s, [{ type: 'redraw', zone: 'villain' }])
+    expect(s).toMatchObject({ step: 'villain', threads: {} })
+    expect(topInZone(s, 'thing')).toBeFalsy()
   })
 
   it('villain orientation is random', () => {
@@ -129,7 +170,7 @@ describe('threads', () => {
 
 describe('the story', () => {
   it('turns up one Scene at a time and passes to the next player', () => {
-    let s = fullSetup(2, 3)
+    let s = fullSetup(2)
     const first = currentScene(s)!.id
     s = play(s, [{ type: 'setStep', step: 'addThreads' }, { type: 'setStep', step: 'closeThreads' }, { type: 'nextScene' }])
     expect(sceneAt(s, 0)!.id).toBe(first)
@@ -138,7 +179,7 @@ describe('the story', () => {
   })
 
   it('turns up the Ending after the last Middle, and finishing it ends the game', () => {
-    let s = fullSetup(2, 3)
+    let s = fullSetup(2)
     const fin = topInZone(s, 'outcome')!.id
     s = play(s, [{ type: 'nextScene' }, { type: 'nextScene' }, { type: 'nextScene' }, { type: 'nextScene' }])
     expect(currentScene(s)).toMatchObject({ id: fin, faceUp: true })
@@ -202,7 +243,7 @@ describe('cards', () => {
 
 describe('layout', () => {
   it('matches the design for the second Scene', () => {
-    const s = play(fullSetup(2, 3), [{ type: 'nextScene' }])
+    const s = play(fullSetup(2), [{ type: 'nextScene' }])
     const l = tableLayout(s, lib)
     expect(l.panel).toMatchObject({ w: 600, h: 292, y: 92 })
     expect(l.boxes.map((b) => [b.zone, b.x, b.y, b.w])).toEqual([
@@ -215,7 +256,7 @@ describe('layout', () => {
   })
 
   it('stays on the table and gives every card in play a place, all the way to the Ending', () => {
-    let s = play(fullSetup(6, 5), [{ type: 'draw', pile: 'arcana', to: { t: 'zone', zone: 'npc:new', x: 0, y: 0 } }])
+    let s = play(fullSetup(6), [{ type: 'draw', pile: 'arcana', to: { t: 'zone', zone: 'npc:new', x: 0, y: 0 } }])
     for (let i = 0; i < 6; i++) {
       s = play(s, [{ type: 'draw', pile: 'items_cups', to: { t: 'table' } }, { type: 'draw', pile: 'items_wands', to: { t: 'table' } }])
       const l = tableLayout(s, lib)

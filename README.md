@@ -9,7 +9,7 @@ A shared online table for play-testing the Threads storytelling card game with 2
 
 1. Open the site and click **New game**.
 2. Open the **☰** menu, choose **Copy room link** and send it to the others. They open it, type a name and pick a colour.
-3. **Setup is guided.** Full-screen steps walk everyone through it together: characters (draw an archetype, choose upright or inverted, then a Want, a Fear and a name), the Villain and the Stakes, the first Thread, then the Scenes.
+3. **Setup is guided.** Full-screen steps walk everyone through it together: characters (draw an archetype, a Want and a Fear, click the archetype to turn it upright or inverted, then choose a name or roll the dice for one), then the Villain and the Stakes. The Scenes are laid out for you, with one Middle per player (at least 3, at most 5). **Click the Opening to turn it over** and the story begins.
 4. **Every Scene has the same steps,** shown beside the Current Scene with a button to the next one:
    - **Set the scene:** one player describes it, with help from anyone and the Sparks deck.
    - **Add Threads:** everyone attaches open questions to any card. Click a card to add one.

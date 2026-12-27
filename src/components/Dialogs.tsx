@@ -1,7 +1,10 @@
-import { useState, type ReactNode } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import { cardName, characterName, isCharacterZone, pileLabel } from '../game/reducer'
 import { PLAYER_COLORS } from '../game/state'
 import { CardFace, cardProps } from './CardFace'
+import { ColorRow } from './ColorRow'
+import { drawProblem } from './cardActions'
+import { tell } from './Tell'
 import { useGame } from './GameContext'
 
 function Modal({ title, children, onClose, wide }: { title: string; children: ReactNode; onClose: () => void; wide?: boolean }) {
@@ -95,8 +98,8 @@ function CloseThreads({ preselect, onClose }: { preselect: string[]; onClose: ()
         <button onClick={onClose}>Cancel</button>
         <button
           className="primary"
-          disabled={!sel.size}
-          onClick={() => {
+          onClick={(e) => {
+            if (!sel.size) return tell(e.currentTarget, threads.length ? 'Tick at least one Thread to close.' : 'There are no open Threads to close.')
             dispatch({ type: 'closeThreads', ids: [...sel], by })
             onClose()
           }}
@@ -132,23 +135,20 @@ function NewGame({ onClose }: { onClose: () => void }) {
 function Profile({ onClose }: { onClose: () => void }) {
   const { s, dispatch, me } = useGame()
   const p = s.players[me]
+  const nameRef = useRef<HTMLInputElement>(null)
   const [name, setName] = useState(p?.name ?? '')
   const [color, setColor] = useState(p?.color ?? PLAYER_COLORS[0])
   if (!p) return null
   return (
     <Modal title="Your name and colour" onClose={onClose}>
-      <input value={name} maxLength={20} onChange={(e) => setName(e.target.value)} autoFocus />
-      <div className="color-row">
-        {PLAYER_COLORS.map((c) => (
-          <button key={c} className={`swatch${c === color ? ' on' : ''}`} style={{ background: c }} onClick={() => setColor(c)} aria-label={c} />
-        ))}
-      </div>
+      <input ref={nameRef} value={name} maxLength={20} onChange={(e) => setName(e.target.value)} autoFocus />
+      <ColorRow value={color} others={Object.values(s.players).filter((o) => o.id !== me)} onPick={setColor} />
       <div className="modal-actions">
         <button onClick={onClose}>Cancel</button>
         <button
           className="primary"
-          disabled={!name.trim()}
           onClick={() => {
+            if (!name.trim()) return tell(nameRef.current, 'Type a name first.')
             dispatch({ type: 'updatePlayer', id: me, name: name.trim(), color })
             onClose()
           }}
@@ -174,7 +174,9 @@ function PickCard({ pile, onClose }: { pile: string; onClose: () => void }) {
           <button
             key={id}
             className="pick-card"
-            onClick={() => {
+            onClick={(e) => {
+              const problem = drawProblem({ s, lib }, pile)
+              if (problem) return tell(e.currentTarget, problem)
               dispatch({ type: 'reveal', pile, cardId: id })
               onClose()
             }}

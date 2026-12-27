@@ -179,18 +179,10 @@ function ArchetypeFront({ def, d }: { def: CardDef; d: DeckDef }) {
 /** An archetype once it's settled as upright or inverted. */
 function SingleArchetype({ def, d, reversed }: { def: CardDef; d: DeckDef; reversed: boolean }) {
   const [prefix, name] = splitName(def.name)
-  const label = reversed ? invertedPrefix(prefix) : prefix
   return (
     <div className="card face" style={vars(d)}>
       <div className="design">
-        <div className="front-content">
-          <Band h={126.22} color={d.mid} />
-          <div className="front-title">
-            {label && <p className="front-label">{label}</p>}
-            <p className="front-name large">{name}</p>
-          </div>
-          <p className="front-text">{reversed ? def.reversed : def.upright}</p>
-        </div>
+        <ArchetypeHalf prefix={reversed ? invertedPrefix(prefix) : prefix} name={name} text={reversed ? def.reversed : def.upright} color={d.mid} />
       </div>
     </div>
   )

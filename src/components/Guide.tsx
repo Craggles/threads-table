@@ -1,23 +1,23 @@
 // Setup: full-screen steps that walk everyone through it together. Anyone can press the buttons.
-import { useState, type ReactNode } from 'react'
-import { cardOf, playerName, topInZone } from '../game/reducer'
-import { nameColor, type CardState, type Step } from '../game/state'
+import { useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import diceIcon from '../assets/icon-dice.svg'
+import turnIcon from '../assets/icon-turn.svg'
+import { cardOf, characterCards, characterName, playerName, topInZone } from '../game/reducer'
+import { NAMES } from '../game/names'
+import type { CardState, Step } from '../game/state'
 import { BrushLine } from './Brush'
 import { CardFace, cardProps } from './CardFace'
-import { PromptPicker } from './ThreadEditor'
+import { tell } from './Tell'
 import { useGame } from './GameContext'
 
-const STAGE_STEPS: Step[] = ['players', 'characters', 'villain', 'villainThreads', 'scenes']
-function stageKey(step: string, idx: number) {
-  return `${step}:${idx}`
-}
-
-// ---------- full-screen setup ----------
+const CARD = 180
+const STEP_NO: Partial<Record<Step, number>> = { players: 1, characters: 2, naming: 2, villain: 3, villainNaming: 3 }
+export const stageKey = (step: string, idx: number) => `${step}:${idx}`
 
 export function Stage() {
-  const g = useGame()
-  const { s, ui, setUi } = g
-  if (s.phase !== 'setup' || !STAGE_STEPS.includes(s.step)) return null
+  const { s, ui, setUi } = useGame()
+  const n = STEP_NO[s.step]
+  if (s.phase !== 'setup' || !n) return null
   if (ui.stageHidden === stageKey(s.step, s.stageIdx))
     return (
       <div className="banner">
@@ -27,264 +27,308 @@ export function Stage() {
         </button>
       </div>
     )
-  const n = STAGE_STEPS.indexOf(s.step) + 1
+  const title = n === 1 ? 'Everyone here?' : n === 2 ? 'Character creation' : 'The villain'
+  return (
+    <StageScreen over={`Game setup – ${n}/3`} title={title} id={stageKey(s.step, s.stageIdx)}>
+      {s.step === 'players' && <Party />}
+      {s.step === 'characters' && <DrawCharacter />}
+      {s.step === 'naming' && <NameCharacter />}
+      {s.step === 'villain' && <DrawVillain />}
+      {s.step === 'villainNaming' && <NameVillain />}
+    </StageScreen>
+  )
+}
+
+/** A full screen under the top bar: the painted line, a small line over a title, then the content. */
+export function StageScreen({ over, title, id, children }: { over: string; title: string; id: string; children: ReactNode }) {
   return (
     <div className="stage-scrim">
       <BrushLine />
-      <div className="stage">
-        <div className="stage-top">
-          <span className="stage-progress">
-            Setup · step {n} of {STAGE_STEPS.length}
-          </span>
-          <button className="link-btn" onClick={() => setUi({ stageHidden: stageKey(s.step, s.stageIdx) })}>
-            Look at the table
-          </button>
-        </div>
-        {s.step === 'players' && <Welcome />}
-        {s.step === 'characters' && <Intro />}
-        {s.step === 'villain' && <Villain />}
-        {s.step === 'villainThreads' && <ThreadsIntro />}
-        {s.step === 'scenes' && <Scenes />}
+      <div className="stage" key={id}>
+        <Heading over={over} title={title} level={1} />
+        {children}
       </div>
     </div>
   )
 }
 
-function Tip({ children }: { children: ReactNode }) {
-  const { explain } = useGame()
-  return explain ? <p className="stage-tip">{children}</p> : null
-}
-
-function Big({ card, label }: { card?: CardState; label: string }) {
-  const { lib } = useGame()
+function Heading({ over, title, level = 2 }: { over: string; title: ReactNode; level?: 1 | 2 }) {
+  const H = level === 1 ? 'h1' : 'h2'
   return (
-    <div className="stage-card">
-      <div className="stage-card-label">{label}</div>
-      {card ? <CardFace key={card.id} lib={lib} {...cardProps(card)} width={210} /> : <div className="stage-card-empty" />}
+    <div className="stage-heading">
+      <p>{over}</p>
+      <H>{title}</H>
     </div>
   )
 }
 
-/** One card to draw: its place, and the button when it's next. */
-function DrawSlot({ card, label, button, ready, onDraw, children }: { card?: CardState; label: string; button: string; ready: boolean; onDraw: () => void; children?: ReactNode }) {
+/** The outlined panel: whose turn it is and what to do on the left, the thing to do it with on the right. */
+function Panel({ over, title, text, tone, children }: { over: string; title: ReactNode; text: ReactNode; tone: string; children: ReactNode }) {
   return (
-    <div className="stage-slot">
-      <Big card={card} label={label} />
-      {!card && ready && (
-        <button className="primary" onClick={onDraw}>
-          {button}
-        </button>
-      )}
-      {card && children}
-    </div>
+    <section className={`stage-panel ${tone}`}>
+      <div className="stage-panel-text">
+        <Heading over={over} title={title} />
+        <p>{text}</p>
+      </div>
+      {children}
+    </section>
   )
 }
 
-function NameField({ zone, value, placeholder }: { zone: string; value: string; placeholder: string }) {
-  const { dispatch } = useGame()
-  return (
-    <input
-      key={`${zone}:${value}`}
-      className="stage-name"
-      placeholder={placeholder}
-      aria-label={placeholder}
-      maxLength={20}
-      defaultValue={value}
-      onBlur={(e) => e.target.value.trim() !== value && dispatch({ type: 'nameCharacter', zone, name: e.target.value })}
-      onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
-    />
-  )
-}
+// ---------- 1: the party ----------
 
-function Welcome() {
-  const { s, dispatch } = useGame()
-  const [copied, setCopied] = useState(false)
-  const n = s.order.length
+function Party() {
+  const { s, dispatch, setUi } = useGame()
+  const copy = async (el: Element) => {
+    try {
+      await navigator.clipboard.writeText(location.href)
+      tell(el, 'Copied. Send it to everyone who’s playing.')
+    } catch {
+      prompt('Copy this link:', location.href)
+    }
+  }
   return (
     <>
-      <h1>Welcome to the table</h1>
-      <Tip>
-        Threads is a cooperative storytelling game. Together you'll steer a party of characters through a story made of Scene cards. Each Scene raises questions,
-        called <b>Threads</b>. Answer them all before the end by describing what happens.
-      </Tip>
-      <div className="stage-players">
-        {n === 0 && <span className="muted">Nobody's here yet.</span>}
-        {s.order.map((pid, i) => (
-          <span key={pid} className="chip" style={{ ['--pc' as string]: s.players[pid]?.color }}>
-            {i + 1}. {s.players[pid]?.name}
-          </span>
-        ))}
-        <button className="icon-btn" onClick={() => dispatch({ type: 'randomiseOrder' })} disabled={n < 2} title="Shuffle the turn order">
-          Shuffle order
+      <div className="party">
+        <button className="medium" onClick={(e) => void copy(e.currentTarget)}>
+          Copy room link
         </button>
+        <div className="party-list">
+          {s.order.map((pid) => (
+            <button key={pid} className="pill" style={{ ['--pc' as string]: s.players[pid]?.color }} onClick={(e) => setUi({ menu: { kind: 'player', pid, x: e.clientX, y: e.clientY } })}>
+              {s.players[pid]?.name}
+            </button>
+          ))}
+        </div>
       </div>
-      <p>
-        Waiting for everyone? Share the room link:{' '}
-        <button
-          className="link-btn"
-          onClick={() => {
-            void navigator.clipboard?.writeText(location.href)
-            setCopied(true)
-          }}
-        >
-          {copied ? 'Copied' : 'Copy room link'}
-        </button>
-      </p>
-      <div className="stage-actions">
-        <button className="primary big-btn" disabled={!n} onClick={() => dispatch({ type: 'beginSetup' })}>
-          Everyone's here: make the characters
-        </button>
-      </div>
+      <button className="primary large" onClick={() => dispatch({ type: 'beginSetup' })}>
+        Party complete
+      </button>
     </>
   )
 }
 
-function Intro() {
-  const { s, dispatch } = useGame()
+// ---------- 2: each player's character ----------
+
+function useCurrent() {
+  const { s } = useGame()
   const pid = s.order[s.stageIdx]
-  const p = pid ? s.players[pid] : null
-  const zone = `player:${pid}`
+  const name = playerName(s, pid)
+  return { pid, name, zone: `player:${pid}`, tone: { ['--pc' as string]: s.players[pid]?.color } as CSSProperties }
+}
+
+function DrawCharacter() {
+  const { s, dispatch } = useGame()
+  const { pid, name, zone, tone } = useCurrent()
   const arc = cardOf(s, zone, 'arcana')
   const want = cardOf(s, zone, 'wants')
   const fear = cardOf(s, zone, 'fears')
-  const next = s.order[s.stageIdx + 1]
+  const missing = !arc ? 'Draw an archetype first.' : !want ? 'Draw a want first.' : !fear ? 'Draw a fear first.' : null
   const draw = (deck: 'arcana' | 'wants' | 'fears') => dispatch({ type: 'drawCharacterCard', pid, deck })
+  const before = s.order[s.stageIdx - 1]
   return (
-    <>
-      <h1>
-        <span style={{ color: nameColor(p?.color) }}>{p?.name ?? 'Someone'}</span>'s character
-      </h1>
-      <p className="stage-lead">
-        {p?.name}, draw your three cards, then introduce your character to the table. Make the cards fit together: who are they, what do they want, and what are they afraid of?
-      </p>
-      <div className="stage-cards">
-        <DrawSlot card={arc} label="Archetype" button="Draw your archetype" ready={!!p} onDraw={() => draw('arcana')}>
-          <div className="choice">
-            {[false, true].map((rev) => (
-              <button key={String(rev)} className={arc?.chosen && arc.reversed === rev ? 'primary' : ''} onClick={() => dispatch({ type: 'orient', card: arc!.id, reversed: rev })}>
-                {rev ? 'Inverted' : 'Upright'}
-              </button>
-            ))}
-          </div>
-        </DrawSlot>
-        <DrawSlot card={want} label="Want" button="Draw your Want" ready={!!arc?.chosen} onDraw={() => draw('wants')} />
-        <DrawSlot card={fear} label="Fear" button="Draw your Fear" ready={!!want} onDraw={() => draw('fears')} />
-      </div>
-      {arc && !arc.chosen && <Tip>Which side suits your character better: upright, or inverted?</Tip>}
-      <div className="stage-actions">
-        <NameField zone={zone} value={p?.charName ?? ''} placeholder="Your character’s name" />
-        <span className="muted small">
-          {s.stageIdx + 1} of {s.order.length}
-        </span>
-        <button className="primary big-btn" disabled={!(arc?.chosen && want && fear)} onClick={() => dispatch({ type: 'nextIntro' })}>
-          {next ? `Next: ${playerName(s, next)}'s character →` : 'Next: the Villain →'}
+    <div className="stage-body" style={tone}>
+      <Panel
+        tone=""
+        over={`${name}’s turn to`}
+        title={
+          <>
+            Draw their
+            <br />
+            character cards
+          </>
+        }
+        text="Draw your archetype, want and fear, then come up with a character and describe them to the group."
+      >
+        <div className="stage-cards">
+          <Slot key={`a${pid}`} card={arc} label="Draw archetype" ready onDraw={() => draw('arcana')} turnable />
+          <Slot key={`w${pid}`} card={want} label="Draw want" ready={!!arc} onDraw={() => draw('wants')} />
+          <Slot key={`f${pid}`} card={fear} label="Draw fear" ready={!!want} onDraw={() => draw('fears')} />
+        </div>
+      </Panel>
+      <div className="stage-actions is-apart">
+        <button className="large" onClick={() => dispatch({ type: 'prevIntro' })}>
+          Back to {before ? playerName(s, before) : 'party'}
+        </button>
+        <button className="primary large" onClick={(e) => (missing ? tell(e.currentTarget, missing) : dispatch({ type: 'finishCards', zone }))}>
+          Name your character
         </button>
       </div>
-    </>
+    </div>
   )
 }
 
-function Villain() {
+function NameCharacter() {
+  const { s, dispatch } = useGame()
+  const { name, zone, tone } = useCurrent()
+  const next = s.order[s.stageIdx + 1]
+  return (
+    <div className="stage-body" style={tone}>
+      <Hand zone={zone} turnable />
+      <Panel
+        tone="is-naming"
+        over={`${name}’s turn to`}
+        title="Name their character"
+        text="Finish off your character by giving them a name. If you can’t think of one, use the dice button to generate some randomised options."
+      >
+        <NameField zone={zone} />
+      </Panel>
+      <div className="stage-actions">
+        <button className="large" onClick={() => dispatch({ type: 'redraw', zone })}>
+          Redraw cards
+        </button>
+        <button className="primary large" onClick={() => dispatch({ type: 'nextIntro' })}>
+          {next ? `Pass to ${playerName(s, next)}` : 'Meet the villain'}
+        </button>
+      </div>
+    </div>
+  )
+}
+
+// ---------- 3: the Villain ----------
+
+function DrawVillain() {
   const { s, dispatch } = useGame()
   const arc = cardOf(s, 'villain', 'arcana')
   const want = cardOf(s, 'villain', 'wants')
   const fear = cardOf(s, 'villain', 'fears')
   const thing = topInZone(s, 'thing')
-  const done = arc && want && fear && thing
+  const missing = !arc ? 'Draw an archetype first.' : !want ? 'Draw a want first.' : !fear ? 'Draw a fear first.' : !thing ? 'Draw what’s at stake first.' : null
   return (
-    <>
-      <h1>The Villain</h1>
-      <p className="stage-lead">The Villain is built like a character, but their archetype is taken as it falls, upright or inverted. They want what’s at stake.</p>
-      <div className="stage-cards">
-        <DrawSlot card={arc} label="Villain" button="Draw the Villain" ready onDraw={() => dispatch({ type: 'villainCard' })} />
-        <DrawSlot card={want} label="Want" button="Draw their Want" ready={!!arc} onDraw={() => dispatch({ type: 'villainWant' })} />
-        <DrawSlot card={fear} label="Fear" button="Draw their Fear" ready={!!want} onDraw={() => dispatch({ type: 'villainFear' })} />
-        <DrawSlot card={thing} label="The Stakes" button="Draw what’s at stake" ready={!!fear} onDraw={() => dispatch({ type: 'drawThing' })} />
-      </div>
-      {done && (
-        <div className="stage-prompt">
-          <b>Together:</b> give the Villain a backstory. Who are they, and why do they want it?
+    <div className="stage-body">
+      <Panel
+        tone="is-villain"
+        over="Everyone, it’s time to"
+        title={
+          <>
+            Draw the
+            <br />
+            villain’s cards
+          </>
+        }
+        text="Draw their archetype, want and fear, then what’s at stake: the thing they’re after."
+      >
+        <div className="stage-cards">
+          <Slot card={arc} label="Draw archetype" ready onDraw={() => dispatch({ type: 'villainCard' })} />
+          <Slot card={want} label="Draw want" ready={!!arc} onDraw={() => dispatch({ type: 'villainWant' })} />
+          <Slot card={fear} label="Draw fear" ready={!!want} onDraw={() => dispatch({ type: 'villainFear' })} />
+          <Slot card={thing} label="Draw the stakes" ready={!!fear} onDraw={() => dispatch({ type: 'drawThing' })} />
         </div>
-      )}
-      <div className="stage-actions">
-        <NameField zone="villain" value={s.villainName} placeholder="The Villain’s name" />
-        <button className="primary big-btn" disabled={!done} onClick={() => dispatch({ type: 'setStep', step: 'villainThreads' })}>
-          Next: Threads →
+      </Panel>
+      <div className="stage-actions is-apart">
+        <button className="large" onClick={() => dispatch({ type: 'prevIntro' })}>
+          Back to {playerName(s, s.order[s.order.length - 1])}
+        </button>
+        <button className="primary large" onClick={(e) => (missing ? tell(e.currentTarget, missing) : dispatch({ type: 'finishCards', zone: 'villain' }))}>
+          Name the villain
         </button>
       </div>
-    </>
+    </div>
   )
 }
 
-function ThreadsIntro() {
-  const { s, dispatch } = useGame()
-  const thing = topInZone(s, 'thing')
-  const thread = thing ? Object.values(s.threads).find((t) => t.card === thing.id) : undefined
-  const [text, setText] = useState(thread?.text ?? '')
-  const save = () => thread && text.trim() !== thread.text && dispatch({ type: 'editThread', id: thread.id, text })
+function NameVillain() {
+  const { dispatch } = useGame()
   return (
-    <>
-      <h1>Threads</h1>
-      <div className="stage-explain">
-        <p>
-          Every unanswered question in the story is a <b>Thread</b>: a Thread card tucked under the card it belongs to, with the question peeking out.
-        </p>
-        <p>
-          You'll add Threads in every Scene, then close them by describing what happens. Closing one scores it for the player who answered it.{' '}
-          <b>Everyone wins together</b> by finishing the story with every Thread closed.
-        </p>
-      </div>
-      <div className="thread-first">
-        <Big card={thing} label="The Stakes" />
-        <div className="thing-thread">
-          <p className="stage-lead">What’s at stake arrives with the first Thread. Which question does it ask?</p>
-          {thread && (
-            <>
-              <PromptPicker value={thread.word} onPick={(w) => dispatch({ type: 'editThread', id: thread.id, word: thread.word === w ? null : w })} />
-              <input
-                placeholder="Details, if you want them (optional)"
-                value={text}
-                onChange={(e) => setText(e.target.value)}
-                onBlur={save}
-                onKeyDown={(e) => e.key === 'Enter' && save()}
-              />
-            </>
-          )}
-        </div>
-      </div>
+    <div className="stage-body">
+      <Hand zone="villain" />
+      <Panel
+        tone="is-villain is-naming"
+        over="Everyone, work together to"
+        title="Name the villain"
+        text="Give them a name and a backstory. Who are they, and why do they want what’s at stake?"
+      >
+        <NameField zone="villain" />
+      </Panel>
       <div className="stage-actions">
-        <span />
-        <button className="primary big-btn" onClick={() => dispatch({ type: 'setStep', step: 'scenes' })}>
-          Next: the Scenes →
+        <button className="large" onClick={() => dispatch({ type: 'redraw', zone: 'villain' })}>
+          Redraw cards
+        </button>
+        <button className="primary large" onClick={() => dispatch({ type: 'setupScenes' })}>
+          Start the story
         </button>
       </div>
-    </>
+    </div>
   )
 }
 
-function Scenes() {
-  const { s, dispatch } = useGame()
-  const [middles, setMiddles] = useState(3)
+// ---------- pieces ----------
+
+/** A space for one card. When it's next, it holds the button to draw it. */
+function Slot({ card, label, ready, onDraw, turnable }: { card?: CardState; label: string; ready: boolean; onDraw: () => void; turnable?: boolean }) {
+  // Only flip in cards drawn while we're watching, not ones already there.
+  const had = useRef(card?.id)
+  if (!card) had.current = undefined
+  if (card) return <StageCard card={card} turnable={turnable} fresh={had.current !== card.id} />
+  return <div className="stage-slot">{ready && <button onClick={onDraw}>{label}</button>}</div>
+}
+
+function StageCard({ card, turnable, fresh }: { card: CardState; turnable?: boolean; fresh?: boolean }) {
+  const { lib, dispatch } = useGame()
+  const front = <CardFace lib={lib} {...cardProps(card)} width={CARD} />
+  const faces = fresh ? (
+    <div className="flip">
+      <div className="flip-side is-back">
+        <CardFace lib={lib} {...cardProps(card)} faceUp={false} width={CARD} />
+      </div>
+      <div className="flip-side">{front}</div>
+    </div>
+  ) : (
+    front
+  )
+  if (!turnable) return <div className="stage-card">{faces}</div>
   return (
-    <>
-      <h1>The Scenes</h1>
-      <p className="stage-lead">
-        The story is a line of Scenes: an Opening, then 3 or 4 Middles, then an Ending. Only the Opening starts face up. You'll find out where the story is heading as you get there.
-      </p>
-      <div className="stage-actions left">
-        <span>How many Middles?</span>
-        {[3, 4].map((n) => (
-          <button key={n} className={middles === n ? 'primary' : ''} onClick={() => setMiddles(n)}>
-            {n}
-          </button>
-        ))}
-      </div>
-      <div className="stage-actions">
-        <span />
-        <button className="primary big-btn" onClick={() => dispatch({ type: 'setupScenes', middles })}>
-          Start the story: {playerName(s, s.order[0])} sets the scene →
-        </button>
-      </div>
-    </>
+    <button className="stage-card" onClick={() => dispatch({ type: 'orient', card: card.id, reversed: !card.reversed })} aria-label={`Turn ${lib.cards[card.id]?.name} ${card.reversed ? 'upright' : 'inverted'}`}>
+      {faces}
+      <span className="turn-over">
+        <span>
+          <img src={turnIcon} alt="" />
+        </span>
+      </span>
+    </button>
+  )
+}
+
+/** Everything a character has drawn, in a row. */
+function Hand({ zone, turnable }: { zone: string; turnable?: boolean }) {
+  const { s } = useGame()
+  const thing = zone === 'villain' ? topInZone(s, 'thing') : null
+  return (
+    <div className="stage-cards">
+      {characterCards(s, zone).map((c) => (
+        <StageCard key={c.id} card={c} turnable={turnable && c.deck === 'arcana'} />
+      ))}
+      {thing && <StageCard card={thing} />}
+    </div>
+  )
+}
+
+function NameField({ zone }: { zone: string }) {
+  const { s, lib, dispatch } = useGame()
+  const value = (zone === 'villain' ? s.villainName : s.players[zone.slice(7)]?.charName) ?? ''
+  const [rolls, setRolls] = useState(0)
+  const save = (name: string) => name.trim() !== value && dispatch({ type: 'nameCharacter', zone, name })
+  const roll = () => {
+    const taken = new Set([s.villainName, ...Object.values(s.players).map((p) => p.charName), ...Object.values(s.npcs).map((n) => n.name)])
+    const free = NAMES.filter((n) => !taken.has(n))
+    save(free[Math.floor(Math.random() * free.length)])
+    setRolls(rolls + 1)
+  }
+  return (
+    <div className="name-field">
+      <input
+        key={`${zone}:${value}`}
+        // Until they're named, a character goes by their archetype.
+        placeholder={characterName(s, lib, zone)}
+        aria-label="Name"
+        maxLength={20}
+        defaultValue={value}
+        onBlur={(e) => save(e.target.value)}
+        onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+      />
+      <button onClick={roll} aria-label="Pick a random name" title="Pick a random name">
+        <img src={diceIcon} alt="" style={{ rotate: `${rolls * 180}deg` }} />
+      </button>
+    </div>
   )
 }

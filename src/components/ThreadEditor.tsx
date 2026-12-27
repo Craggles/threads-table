@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { threadsOn } from '../game/reducer'
+import { tell } from './Tell'
 import { useGame } from './GameContext'
 import { usePlace } from './Menus'
 import { Brush } from './Brush'
@@ -97,9 +98,12 @@ export function PromptPicker({ value, used = [], onPick }: { value: string | nul
   return (
     <div className="prompt-grid">
       {lib.thread.prompts.map((p) => (
-        <button key={p} className={`prompt${value === p ? ' on' : ''}`} style={{ color: lib.thread.dark }} disabled={used.includes(p)} title={used.includes(p) ? 'Already on this card' : undefined} onClick={() => onPick(p)}>
+        <button key={p} className={`prompt${value === p ? ' on' : ''}`} style={{ color: lib.thread.dark }} onClick={(e) => (used.includes(p) ? tell(e.currentTarget, 'This card already has that question. Pick another one.') : onPick(p))}>
           <Brush kind="thread" className="stroke-bg" />
-          <span>{p}</span>
+          <span>
+            {used.includes(p) && '✓ '}
+            {p}
+          </span>
         </button>
       ))}
     </div>

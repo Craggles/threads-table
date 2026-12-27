@@ -4,13 +4,22 @@ import { activePlayer, currentScene, playerName } from '../game/reducer'
 import type { PlayStep } from '../game/state'
 import { useGame } from './GameContext'
 
-/** Round the Current Scene: whose go it is, what to do, and the button to the next step. */
+/** Round the Current Scene, in the colour of the player whose turn it is: whose go it is, what to do, and the button to the next step. */
 export function ScenePanel({ rect }: { rect: Rect }) {
   const { s, dispatch } = useGame()
-  const name = playerName(s, activePlayer(s))
-  const last = currentScene(s)?.deck === 'scenes_finale'
+  const active = activePlayer(s)
+  const name = playerName(s, active)
+  const scene = currentScene(s)
+  const last = scene?.deck === 'scenes_finale'
   const beforeEnding = !last && !s.piles.scenePile?.length
   const steps: Record<PlayStep, { over: string; title: string; text: ReactNode; next: string; go: () => void }> = {
+    openStory: {
+      over: 'When everyone’s ready',
+      title: 'Begin the story',
+      text: `Click the card to turn over the Opening. ${name} will set the scene.`,
+      next: 'Turn over the Opening',
+      go: () => scene && dispatch({ type: 'flip', card: scene.id }),
+    },
     setScene: {
       over: `${name}’s turn to`,
       title: 'Set the scene',
@@ -21,7 +30,10 @@ export function ScenePanel({ rect }: { rect: Rect }) {
     addThreads: {
       over: 'Everyone, it’s time to',
       title: 'Add Threads',
-      text: 'What questions does this Scene raise? Click any card on the table to attach one.',
+      text:
+        s.turn === 1
+          ? 'A Thread is a question the story has to answer. Click any card to attach one. The Stakes already have one: click it to choose what it asks.'
+          : 'What questions does this Scene raise? Click any card on the table to attach one.',
       next: 'Next: close Threads',
       go: () => dispatch({ type: 'setStep', step: 'closeThreads' }),
     },
@@ -35,7 +47,7 @@ export function ScenePanel({ rect }: { rect: Rect }) {
   }
   const v = steps[s.step as PlayStep]
   return (
-    <section className="scene-panel" style={{ transform: `translate(${rect.x}px, ${rect.y}px)`, width: rect.w, height: rect.h }}>
+    <section className="scene-panel" style={{ transform: `translate(${rect.x}px, ${rect.y}px)`, width: rect.w, height: rect.h, borderColor: active ? s.players[active]?.color : undefined }}>
       {s.phase === 'play' && v && (
         <div className="scene-panel-text" key={`${s.turn}-${s.step}`}>
           <p className="sp-over">{v.over}</p>

@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { BrushDefs } from './components/Brush'
 import { CardFace, ThreadCard } from './components/CardFace'
 import { Centered, Notice, Room } from './components/Room'
+import { Tell, tell } from './components/Tell'
 import { loadLibrary, type CardLibrary } from './game/cards'
 import { createRoom } from './sync'
 
@@ -37,6 +38,7 @@ export function App() {
   return (
     <>
       <BrushDefs />
+      <Tell />
       {m ? <Room key={m[1]} roomId={m[1].toLowerCase()} lib={lib} /> : hash.startsWith('#/cards') ? <Gallery lib={lib} deck={hash.split('/')[2]} /> : <Home lib={lib} />}
     </>
   )
@@ -47,6 +49,8 @@ function Home({ lib }: { lib: CardLibrary }) {
   const [err, setErr] = useState<string | null>(null)
   const [joining, setJoining] = useState(false)
   const [code, setCode] = useState('')
+  const codeRef = useRef<HTMLInputElement>(null)
+  const wait = (el: Element) => tell(el, 'Still setting up your table. It only takes a moment.')
   const create = async () => {
     setBusy(true)
     setErr(null)
@@ -62,21 +66,22 @@ function Home({ lib }: { lib: CardLibrary }) {
   const room = (code.match(/#\/r\/([a-z0-9]+)/i)?.[1] ?? code).trim()
   const join = () => {
     if (room) location.hash = `#/r/${room}`
+    else tell(codeRef.current, 'Enter a room code, or paste the link you were sent.')
   }
   return (
     <Centered>
       <h1 className="title">Threads</h1>
       {joining ? (
         <form
-          className="start-box"
+          className="start-box join"
           onSubmit={(e) => {
             e.preventDefault()
             join()
           }}
           onKeyDown={(e) => e.key === 'Escape' && setJoining(false)}
         >
-          <input placeholder="Room code" aria-label="Room code or link" value={code} autoFocus onChange={(e) => setCode(e.target.value)} />
-          <button type="submit" className="primary big" disabled={!room}>
+          <input ref={codeRef} placeholder="Room code" aria-label="Room code or link" value={code} autoFocus onChange={(e) => setCode(e.target.value)} />
+          <button type="submit" className="primary big">
             Join game
           </button>
           <button type="button" className="big" onClick={() => setJoining(false)}>
@@ -85,10 +90,10 @@ function Home({ lib }: { lib: CardLibrary }) {
         </form>
       ) : (
         <div className="start-box">
-          <button className="primary big" onClick={create} disabled={busy}>
+          <button className="primary big" onClick={(e) => (busy ? wait(e.currentTarget) : void create())}>
             {busy ? 'Setting up…' : 'New game'}
           </button>
-          <button className="big" onClick={() => setJoining(true)} disabled={busy}>
+          <button className="big" onClick={(e) => (busy ? wait(e.currentTarget) : setJoining(true))}>
             Join game
           </button>
           {err && <p className="warn">{err}</p>}
